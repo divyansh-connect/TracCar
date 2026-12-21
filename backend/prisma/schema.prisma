@@ -1,0 +1,160 @@
+// Prisma schema for FleetFlow Vehicle Photo Album
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model VehiclePhoto {
+  id           Int      @id @default(autoincrement())
+  deviceId     Int      @map("device_id")
+  filename     String   @db.VarChar(255)
+  originalName String   @map("original_name") @db.VarChar(255)
+  filePath     String   @map("file_path") @db.VarChar(512)
+  mimeType     String   @map("mime_type") @db.VarChar(100)
+  size         Int
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([deviceId])
+  @@map("vehicle_photos")
+}
+
+model VehicleDetails {
+  id               Int      @id @default(autoincrement())
+  deviceId         Int      @unique @map("device_id")
+  plateNumber      String?  @map("plate_number") @db.VarChar(100)
+  brand            String?  @db.VarChar(100)
+  modelBuild       String?  @map("model_build") @db.VarChar(150)
+  year             Int?
+  color            String?  @db.VarChar(50)
+  vin              String?  @db.VarChar(100)
+  engineNo         String?  @map("engine_no") @db.VarChar(100)
+  tankSizeL        Float?   @map("tank_size_l")
+  assignedDriver   String?  @map("assigned_driver") @db.VarChar(150)
+  purchaseDate     String?  @map("purchase_date") @db.VarChar(30)
+  currentReading   Float?   @map("current_reading")
+  fuelType         String?  @map("fuel_type") @db.VarChar(50)
+  serviceTrackedBy String?  @map("service_tracked_by") @db.VarChar(30)
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("vehicle_details")
+}
+
+model VehicleInsurance {
+  id             Int      @id @default(autoincrement())
+  deviceId       Int      @unique @map("device_id")
+  policyProvider String?  @map("policy_provider") @db.VarChar(200)
+  coverageLimit  String?  @map("coverage_limit") @db.VarChar(100)
+  policyNumber   String?  @map("policy_number") @db.VarChar(100)
+  expiryDate     String?  @map("expiry_date") @db.VarChar(30)
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  @@map("vehicle_insurances")
+}
+
+model InsuranceDocument {
+  id           Int      @id @default(autoincrement())
+  deviceId     Int      @map("device_id")
+  filename     String   @db.VarChar(255)
+  originalName String   @map("original_name") @db.VarChar(255)
+  filePath     String   @map("file_path") @db.VarChar(512)
+  mimeType     String   @map("mime_type") @db.VarChar(100)
+  size         Int
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([deviceId])
+  @@map("insurance_documents")
+}
+
+model KeuringRecord {
+  id                 Int      @id @default(autoincrement())
+  deviceId           Int      @map("device_id")
+  certificateId      String   @map("certificate_id") @db.VarChar(150)
+  lastInspectionDate String?  @map("last_inspection_date") @db.VarChar(30)
+  expiryDate         String   @map("expiry_date") @db.VarChar(30)
+  station            String   @db.VarChar(200)
+  result             String   @default("passed") @db.VarChar(50)
+  inspectorName      String?  @map("inspector_name") @db.VarChar(150)
+  notes              String?  @db.Text
+  attachmentPath     String?  @map("attachment_path") @db.VarChar(512)
+  attachmentName     String?  @map("attachment_name") @db.VarChar(255)
+  attachmentMime     String?  @map("attachment_mime") @db.VarChar(100)
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  @@index([deviceId])
+  @@map("keuring_records")
+}
+
+model MaintenanceLog {
+  id          Int      @id @default(autoincrement())
+  deviceId    Int      @map("device_id")
+  serviceType String?  @map("service_type") @db.VarChar(200)
+  cost        Float?
+  date        String?  @db.VarChar(30)
+  provider    String?  @db.VarChar(200)
+  status      String   @default("scheduled") @db.VarChar(30)
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@index([deviceId])
+  @@map("maintenance_logs")
+}
+
+model FuelLog {
+  id         Int      @id @default(autoincrement())
+  deviceId   Int      @map("device_id")
+  driverName String?  @map("driver_name") @db.VarChar(150)
+  date       String?  @db.VarChar(30)
+  fuelAmount Float?   @map("fuel_amount")
+  cost       Float?
+  odometer   Float?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@index([deviceId])
+  @@map("fuel_logs")
+}
+
+model PlannerTask {
+  id           Int      @id @default(autoincrement())
+  deviceId     Int      @map("device_id")
+  date         String?  @db.VarChar(30)
+  time         String?  @db.VarChar(20)
+  title        String   @db.VarChar(255)
+  driverName   String?  @map("driver_name") @db.VarChar(150)
+  fromLocation String?  @map("from_location") @db.VarChar(255)
+  toLocation   String?  @map("to_location") @db.VarChar(255)
+  stops        String?  @db.Text
+  notes        String?  @db.Text
+  status       String   @default("pending") @db.VarChar(30)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@index([deviceId])
+  @@map("planner_tasks")
+}
+
+model Reminder {
+  id               Int      @id @default(autoincrement())
+  deviceId         Int      @map("device_id")
+  type             String   @db.VarChar(100)
+  title            String?  @db.VarChar(255)
+  dueDate          String   @map("due_date") @db.VarChar(30)
+  remindBeforeDays Int      @default(30) @map("remind_before_days")
+  notes            String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@index([deviceId])
+  @@map("reminders")
+}

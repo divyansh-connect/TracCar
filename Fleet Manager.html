@@ -1,0 +1,246 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fleet Manager</title>
+<style>
+:root{--bg:#f4f6f8;--cd:#fff;--tx:#181b20;--mu:#667085;--bd:#dfe3e8;--ac:#1d6fd6;--ok:#17803f;--wa:#b86e00;--er:#c4342b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121418;--cd:#1b1e24;--tx:#eceff3;--mu:#98a2b3;--bd:#2c313a;--ac:#5aa2ff;--ok:#4cc27a;--wa:#f0a53a;--er:#ff7066;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121418;--cd:#1b1e24;--tx:#eceff3;--mu:#98a2b3;--bd:#2c313a;--ac:#5aa2ff;--ok:#4cc27a;--wa:#f0a53a;--er:#ff7066;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:980px;margin:0 auto;padding:12px}
+h1{font-size:20px;margin:4px 0 10px}h3{margin:0 0 10px;font-size:16px}
+nav{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px}
+nav button{white-space:nowrap;background:var(--cd);color:var(--tx);border:1px solid var(--bd);border-radius:20px;padding:7px 14px;font:inherit;cursor:pointer}
+nav button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:14px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--mu);margin-bottom:3px}
+input,select,textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button.b,button.s{border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer;border:1px solid var(--ac)}
+button.b{background:var(--ac);color:#fff}button.s{background:transparent;color:var(--ac)}
+button.s.x{color:var(--er);border-color:var(--er)}
+.mu{color:var(--mu);font-size:13px}.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse}th,td{padding:6px 8px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap;font-size:14px}
+th{color:var(--mu);font-weight:600}
+.t{display:inline-block;padding:2px 9px;border-radius:12px;font-size:12px;font-weight:600;border:1px solid currentColor}
+.ok{color:var(--ok)}.wa{color:var(--wa)}.er{color:var(--er)}
+a{color:var(--ac);cursor:pointer;text-decoration:underline}
+.ph img{height:64px;border-radius:8px;margin:6px 6px 0 0;cursor:pointer}.ph img.big{height:auto;max-width:100%}
+.row{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.al{padding:8px 0;border-bottom:1px solid var(--bd)}
+@media print{nav,button,select,input,textarea,.mu a{display:none!important}.c{break-inside:avoid}}
+.ac{color:var(--ac)}
+</style></head>
+<body><div class="w"><h1>🚛 Fleet Manager</h1><div id="app"></div></div>
+<script>
+const $=s=>document.querySelector(s),K='fleetmgr1';
+let S={v:[],f:[],p:[],l:[],r:[],d:[],t:[],dr:[],i:[],n:[],x:[],cfg:{},set:{co:'',cur:'SRD',dw:30,sp:10,chk:'Lights and indicators\nTyres and pressure\nBrakes\nOil and coolant levels\nWindscreen and wipers\nHorn\nSeat belts\nFirst-aid kit and fire extinguisher\nBody damage\nCleanliness'}},tab='h',form=null,fF='',hF='',dF='',dD='',tF='today',pre=[],lastV='',LOC=null,LM='';
+try{const x=localStorage.getItem(K);if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){alert("Storage is full or blocked. Copy your data from the Backup tab and remove some photos.")}};
+const id=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const days=d=>Math.round((new Date(d+'T00:00')-new Date(today()+'T00:00'))/864e5);
+const V=i=>S.v.find(x=>x.id===i)||{};
+const unit=v=>v.unit==='h'?'h':'km';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const g=i=>$('#'+i).value;
+const vopt=(sel,any)=>(any?'<option value="">'+any+'</option>':'')+S.v.map(v=>`<option value="${v.id}" ${v.id===sel?'selected':''}>${esc(v.plate)} – ${esc(v.brand)} ${esc(v.model)}</option>`).join('');
+const tag=s=>`<span class="t ${s}">${{ok:'OK',wa:'Due soon',er:'Overdue'}[s]}</span>`;
+const need=()=>`<div class="c">Add a vehicle first.<p><button class="b" onclick="go('v')">Add vehicle</button></p></div>`;
+const nav=()=>'<nav>'+[['h','Dashboard'],['v','Vehicles'],['dr','Driver register'],['d','Daily drivers'],['i','Inspections'],['p','Planner'],['l','Locations'],['f','Fuel'],['m','Maintenance'],['c','Costs'],['r','Reminders'],['rp','Reports'],['s','Settings'],['b','Backup']].map(([k,n])=>`<button class="${tab===k?'on':''}" onclick="go('${k}')">${n}</button>`).join('')+'</nav>';
+function go(k){tab=k;form=null;render();if(k==='l'&&S.cfg&&S.cfg.url)loadLoc()}
+function render(){if(!lastV&&S.v[0])lastV=S.v[0].id;$('#app').innerHTML=nav()+({h:home,v:vehicles,dr:drvReg,d:drivers,i:insp,p:planner,l:locs,f:fuel,m:maint,c:costs,r:rem,rp:reports,s:settings,b:backup}[tab])()}
+function del(k,i){if(confirm('Delete this record?')){S[k]=S[k].filter(x=>x.id!==i);save();render()}}
+function planSt(p){const v=V(p.vid),due=+p.last+ +p.every,left=due-(+v.odo||0);return{due,left,s:left<0?'er':left<=+p.every*(S.set.sp/100)?'wa':'ok'}}
+function remS(r){const d=days(r.due);return d<0?'er':d<=(+r.pre||30)?'wa':'ok'}
+function alerts(){const a=[];
+S.p.forEach(p=>{const v=V(p.vid),t=planSt(p);if(t.s!=='ok')a.push([t.s,`<b>${esc(v.plate)}</b>: ${esc(p.task)} – ${t.left<0?'overdue by '+(-t.left):'due in '+t.left} ${unit(v)}`])});
+S.r.forEach(r=>{const s=remS(r),d=days(r.due);if(s!=='ok')a.push([s,`${r.vid?'<b>'+esc(V(r.vid).plate)+'</b>: ':''}${esc(r.type)} ${esc(r.title)} – ${d<0?'expired '+(-d)+' days ago':'expires in '+d+' days'} (${r.due})`])});
+S.t.filter(t=>!t.done&&t.date<today()).forEach(t=>a.push(['er',`Task not done (${t.date}): ${esc(t.title)}${t.vid?' – '+esc(V(t.vid).plate):''}`]));
+S.dr.filter(x=>x.active!=='no').forEach(x=>{[['Licence',x.exp],['Medical / certificate',x.med]].forEach(([n,d])=>{if(!d)return;const k=days(d);if(k<=S.set.dw)a.push([k<0?'er':'wa',`Driver <b>${esc(x.name)}</b>: ${n} ${k<0?'expired '+(-k)+' days ago':'expires in '+k+' days'} (${d})`])})});
+S.n.filter(x=>x.st!=='closed').forEach(x=>a.push(['wa',`Open incident (${x.date}): ${esc(x.type)} \u2013 ${esc(V(x.vid).plate)}`]));
+S.i.filter(x=>x.fail.length&&!x.res).forEach(x=>a.push(['er',`Failed inspection (${x.date}): ${esc(V(x.vid).plate)} \u2013 ${esc(x.fail.join(', '))}`]));
+S.v.filter(v=>v.status==='defect').forEach(v=>a.push(['wa',`<b>${esc(v.plate)}</b> is marked as defect`]));
+return a.sort((x,y)=>(x[0]==='er'?0:1)-(y[0]==='er'?0:1))}
+const ST={free:['Free','ok'],inuse:['In use','ac'],defect:['Defect','er'],maint:['In maintenance','wa']};
+const stOpts=sel=>Object.keys(ST).map(k=>`<option value="${k}" ${(sel===null?'':(sel||'free'))===k?'selected':''}>${ST[k][0]}</option>`).join('');
+const stTag=s=>{const t=ST[s||'free']||ST.free;return `<span class="t ${t[1]}">${t[0]}</span>`};
+function setSt(i,val){V(i).status=val;save();render()}
+function bars(items,fmt){const mx=Math.max(1,...items.map(x=>x[1]));return items.map(([n,v])=>`<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><span class="mu" style="width:78px">${esc(n)}</span><div style="flex:1;background:var(--bg);border-radius:6px"><div style="width:${v/mx*100}%;min-width:${v?3:0}px;height:16px;background:var(--ac);border-radius:6px"></div></div><b style="min-width:84px;text-align:right;font-size:13px">${fmt(v)}</b></div>`).join('')}
+function home(){
+const a=alerts(),t0=today(),mo=t0.slice(0,7),cur=esc(S.set.cur),cnt=k=>S.v.filter(v=>(v.status||'free')===k).length;
+const L=S.f.filter(x=>x.date.startsWith(mo)).reduce((s,x)=>s+x.l,0);
+const cs=(arr,k)=>arr.filter(x=>x.date.startsWith(mo)).reduce((s,x)=>s+(+x[k]||0),0);
+const parts=[['Fuel',cs(S.f,'cost')],['Service',cs(S.l,'cost')],['Incidents',cs(S.n,'cost')],['Other',cs(S.x,'amt')]],tot=parts.reduce((s,x)=>s+x[1],0);
+const M=[];for(let i=5;i>=0;i--){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-i);M.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}
+const fm=M.map(m=>[m.slice(5)+'/'+m.slice(2,4),S.f.filter(x=>x.date.startsWith(m)).reduce((s,x)=>s+x.l,0)]);
+const tasks=S.t.filter(t=>t.date===t0&&!t.done);
+const tile=(l,v,c)=>`<div class="c" style="margin:0"><label>${l}</label><b style="font-size:24px" class="${c||''}">${v}</b></div>`;
+return `<div class="g" style="margin-bottom:12px">${tile('Vehicles',S.v.length)}${tile('Free',cnt('free'),'ok')}${tile('In use',cnt('inuse'),'ac')}${tile('Defect',cnt('defect'),cnt('defect')?'er':'')}${tile('In maintenance',cnt('maint'),cnt('maint')?'wa':'')}</div>
+<div class="g" style="margin-bottom:12px">${tile('Fuel this month',L.toFixed(0)+' L')}${tile('Costs this month',tot.toFixed(0)+' '+cur)}${tile('Open alerts',a.length,a.length?'er':'ok')}${tile('Tasks today',tasks.length)}</div>
+<div class="c"><h3>Equipment status</h3><div class="sc"><table><tr><th>Vehicle</th><th>Status</th><th>Change status</th><th>Driver today</th><th>Reading</th></tr>${S.v.map(v=>`<tr><td><b>${esc(v.plate)}</b> ${esc(v.brand)} ${esc(v.model)}</td><td>${stTag(v.status)}</td><td><select style="width:auto" onchange="setSt('${v.id}',this.value)">${stOpts(v.status)}</select></td><td>${esc(dd(v.id,t0))||'<span class="mu">–</span>'}</td><td>${v.odo||0} ${unit(v)}</td></tr>`).join('')||'<tr><td colspan="5" class="mu">Add your first vehicle on the Vehicles tab.</td></tr>'}</table></div></div>
+<div class="g" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))"><div class="c"><h3>Fuel per month (liters)</h3>${bars(fm,v=>v.toFixed(0)+' L')}</div><div class="c"><h3>Costs this month (${cur})</h3>${bars(parts,v=>v.toFixed(0))}<p class="mu">Total ${tot.toFixed(2)} ${cur}</p></div></div>
+<div class="c"><h3>Alerts</h3>${a.length?a.map(x=>`<div class="al">${tag(x[0])} ${x[1]}</div>`).join(''):'<span class="mu">'+(S.v.length?'Everything is up to date.':'Start by adding your first vehicle.')+'</span>'}</div>
+<div class="c"><h3>Today’s tasks</h3>${tasks.map(t=>`<div class="al"><b>${esc(t.title)}</b> <span class="mu">${t.time||''}${t.vid?' · '+esc(V(t.vid).plate):''}${t.driver?' · '+esc(t.driver):''}</span></div>`).join('')||'<span class="mu">No open tasks for today.</span>'}</div>`}
+/* Vehicles */
+const FLD=[['plate','Plate number'],['brand','Brand'],['model','Model / build'],['year','Year','number'],['color','Color'],['vin','VIN / chassis no.'],['engine','Engine no.'],['tank','Tank size (L)','number'],['driver','Usual driver'],['bought','Purchase date','date'],['odo','Current reading','number'],['tid','Traccar device ID (optional)']];
+function editV(i){form=i?JSON.parse(JSON.stringify(V(i))):{id:'',photos:[],unit:'km',fuel:'Diesel',status:'free'};render()}
+function keep(){FLD.forEach(([k])=>form[k]=g('f_'+k));form.fuel=g('f_fuel');form.unit=g('f_unit');form.status=g('f_status');form.notes=g('f_notes')}
+function shrink(f){return new Promise(r=>{const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{const k=Math.min(1,700/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);r(c.toDataURL('image/jpeg',.7))};i.src=u})}
+async function pics(inp){keep();for(const f of inp.files){if(form.photos.length>=5){alert("Maximum 5 photos per vehicle.");break}form.photos.push(await shrink(f))}render()}
+function rmPic(i){keep();form.photos.splice(i,1);render()}
+function saveV(){keep();if(!form.plate.trim())return alert('Enter the plate number.');form.odo=+form.odo||0;
+if(form.id){S.v[S.v.findIndex(x=>x.id===form.id)]=form}else{form.id=id();S.v.push(form)}save();form=null;render()}
+function delV(i){if(confirm('Delete this vehicle and all its fuel, service and reminder records?')){S.v=S.v.filter(x=>x.id!==i);['f','p','l','r','d','t','i','n','x'].forEach(k=>S[k]=S[k].filter(x=>x.vid!==i));save();render()}}
+function vehicles(){
+if(form)return `<div class="c"><h3>${form.id?'Edit':'Add'} vehicle</h3><div class="g">${FLD.map(([k,n,t])=>`<div><label>${n}</label><input id="f_${k}" type="${t||'text'}" value="${esc(form[k])}"></div>`).join('')}
+<div><label>Fuel type</label><select id="f_fuel">${['Diesel','Petrol','LPG','Hybrid','Electric'].map(o=>`<option ${form.fuel===o?'selected':''}>${o}</option>`).join('')}</select></div>
+<div><label>Service tracked by</label><select id="f_unit"><option value="km" ${form.unit==='km'?'selected':''}>Kilometers (km)</option><option value="h" ${form.unit==='h'?'selected':''}>Operating hours</option></select></div><div><label>Status</label><select id="f_status">${stOpts(form.status)}</select></div></div>
+<label style="margin-top:10px">Notes (tyre sizes, key location, anything else)</label><textarea id="f_notes" rows="3">${esc(form.notes)}</textarea>
+<label style="margin-top:10px">Photos (up to 5)</label><input type="file" accept="image/*" multiple onchange="pics(this)">
+<div class="ph">${form.photos.map((p,i)=>`<span><img src="${p}"><br><a onclick="rmPic(${i})">remove</a></span>`).join('')}</div>
+<p><button class="b" onclick="saveV()">Save vehicle</button> <button class="s" onclick="form=null;render()">Cancel</button></p></div>`;
+return `<p><button class="b" onclick="editV()">+ Add vehicle</button></p>`+(S.v.map(v=>`<div class="c"><div class="row"><div><b>${esc(v.plate)}</b> ${esc(v.brand)} ${esc(v.model)} ${esc(v.year)}
+<div class="mu">${[v.color,v.fuel,v.tank&&v.tank+' L tank',v.vin&&'VIN '+v.vin,v.engine&&'Engine '+v.engine,v.driver&&'Driver: '+v.driver,v.bought&&'Bought '+v.bought].filter(Boolean).map(esc).join(' · ')}</div>
+<div>${stTag(v.status)} <select style="width:auto" onchange="setSt('${v.id}',this.value)">${stOpts(v.status)}</select></div><div>Reading: <b>${v.odo||0} ${unit(v)}</b></div>${v.notes?`<div class="mu">${esc(v.notes)}</div>`:''}</div>
+<div><button class="s" onclick="editV('${v.id}')">Edit</button> <button class="s x" onclick="delV('${v.id}')">Delete</button></div></div>
+<div class="ph">${(v.photos||[]).map(p=>`<img src="${p}" onclick="this.classList.toggle('big')">`).join('')}</div></div>`).join('')||'<div class="c mu">No vehicles yet.</div>')}
+/* Fuel */
+function addFuel(){const v=V(g('fv')),l=+g('fl'),o=+g('fo');if(!v.id||!(l>0)||g('fo')===''||!g('fd'))return alert('Choose vehicle, date, liters and reading.');
+const prev=Math.max(0,...S.f.filter(x=>x.vid===v.id).map(x=>+x.odo));if(o<prev&&!confirm('Reading is lower than the last fuel entry ('+prev+'). Save anyway?'))return;
+S.f.push({id:id(),vid:v.id,date:g('fd'),l,odo:o,cost:g('fc')});if(o>(+v.odo||0))v.odo=o;lastV=v.id;save();render()}
+function cons(list){const m={},by={};list.forEach(x=>(by[x.vid]=by[x.vid]||[]).push(x));for(const k in by){const a=by[k].sort((p,q)=>p.odo-q.odo||p.date.localeCompare(q.date));a.forEach((x,i)=>{if(i){const d=x.odo-a[i-1].odo;if(d>0)m[x.id]=unit(V(k))==='h'?(x.l/d).toFixed(1)+' L/h':(x.l/d*100).toFixed(1)+' L/100 km'}})}return m}
+function fuel(){if(!S.v.length)return need();
+const list=S.f.filter(x=>!fF||x.vid===fF),c=cons(S.f),mo=today().slice(0,7),tot=list.filter(x=>x.date.startsWith(mo)).reduce((a,x)=>a+x.l,0);
+return `<div class="c"><h3>Add daily fuel entry</h3><div class="g"><div><label>Vehicle</label><select id="fv" onchange="$('#fo').placeholder='current: '+(V(this.value).odo||0)">${vopt(lastV)}</select></div>
+<div><label>Date</label><input id="fd" type="date" value="${today()}"></div><div><label>Liters</label><input id="fl" type="number" step="0.01" inputmode="decimal"></div><div><label>Total cost (optional)</label><input id="fc" type="number" step="0.01" inputmode="decimal"></div>
+<div><label>Odometer (km) or hour meter</label><input id="fo" type="number" step="0.1" inputmode="decimal" placeholder="current: ${V(lastV).odo||0}"></div></div>
+<p><button class="b" onclick="addFuel()">Save entry</button></p></div>
+<div class="c"><div class="g"><div><label>Show</label><select onchange="fF=this.value;render()">${vopt(fF,'All vehicles')}</select></div><div><label>Liters this month</label><b>${tot.toFixed(1)} L</b></div></div>
+<p class="mu">Consumption = liters added divided by distance (or hours) since the previous entry. It is most accurate when the tank is filled each time.</p>
+<div class="sc"><table><tr><th>Date</th><th>Vehicle</th><th>Liters</th><th>Reading</th><th>Consumption</th><th></th></tr>${list.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.odo-a.odo).map(x=>`<tr><td>${x.date}</td><td>${esc(V(x.vid).plate)}</td><td>${x.l}</td><td>${x.odo} ${unit(V(x.vid))}</td><td>${c[x.id]||'–'}</td><td><a onclick="del('f','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="6" class="mu">No entries yet.</td></tr>'}</table></div></div>`}
+/* Maintenance */
+function setRead(){const v=V(g('ru')),n=+g('rn');if(!v.id||g('rn')==='')return alert('Choose vehicle and enter the reading.');if(n<(+v.odo||0)&&!confirm('Lower than current reading ('+v.odo+'). Save anyway?'))return;v.odo=n;save();render()}
+function addPlan(){const v=V(g('pv'));if(!v.id||!g('pt').trim()||!(+g('pe')>0))return alert('Choose vehicle, task name and interval.');
+S.p.push({id:id(),vid:v.id,task:g('pt').trim(),every:+g('pe'),last:g('pl')===''?(+v.odo||0):+g('pl'),date:g('pd')||today()});save();render()}
+const boxes=(vid,chk)=>S.p.filter(p=>p.vid===vid).map(p=>`<label style="display:block;color:var(--tx);font-size:14px"><input type="checkbox" style="width:auto" value="${p.id}" ${chk&&chk.includes(p.id)?'checked':''}> ${esc(p.task)} (every ${p.every} ${unit(V(vid))})</label>`).join('')||'<span class="mu">No service plans for this vehicle.</span>';
+function doneNow(pid){const p=S.p.find(x=>x.id===pid);pre=[pid];lastV=p.vid;render();$('#logform').scrollIntoView()}
+function addLog(){const v=V(g('lv'));if(!v.id||!g('lw').trim()||!g('ld'))return alert('Choose vehicle, date and describe the work.');
+const o=g('lo')===''?(+v.odo||0):+g('lo');S.l.push({id:id(),vid:v.id,date:g('ld'),type:g('lt'),what:g('lw').trim(),by:g('lb').trim(),odo:o,cost:g('lc')});
+document.querySelectorAll('#pb input:checked').forEach(c=>{const p=S.p.find(x=>x.id===c.value);if(p){p.last=o;p.date=g('ld')}});
+if(o>(+v.odo||0))v.odo=o;if(g('ls'))v.status=g('ls');pre=[];save();render()}
+function maint(){if(!S.v.length)return need();
+return `<div class="c"><h3>Equipment status</h3><div class="sc"><table><tr><th>Vehicle</th><th>Status</th><th>Change status</th></tr>${S.v.map(v=>`<tr><td><b>${esc(v.plate)}</b> ${esc(v.brand)} ${esc(v.model)}</td><td>${stTag(v.status)}</td><td><select style="width:auto" onchange="setSt('${v.id}',this.value)">${stOpts(v.status)}</select></td></tr>`).join('')}</table></div></div><div class="c"><h3>Update odometer / hour meter</h3><div class="g"><div><label>Vehicle</label><select id="ru">${vopt(lastV)}</select></div><div><label>New reading (km or hours)</label><input id="rn" type="number" step="0.1" inputmode="decimal"></div></div><p><button class="b" onclick="setRead()">Update reading</button></p></div>
+<div class="c"><h3>Service plans (every X km or X hours)</h3><div class="g"><div><label>Vehicle</label><select id="pv">${vopt(lastV)}</select></div><div><label>Task (e.g. oil change)</label><input id="pt"></div>
+<div><label>Repeat every (km or hours)</label><input id="pe" type="number" inputmode="decimal"></div><div><label>Last done at reading (blank = current)</label><input id="pl" type="number" inputmode="decimal"></div><div><label>Last done on</label><input id="pd" type="date" value="${today()}"></div></div>
+<p><button class="b" onclick="addPlan()">Add plan</button></p>
+<div class="sc"><table><tr><th>Vehicle</th><th>Task</th><th>Every</th><th>Last done</th><th>Next due</th><th>Remaining</th><th>Status</th><th></th></tr>${S.p.map(p=>{const v=V(p.vid),t=planSt(p);return `<tr><td>${esc(v.plate)}</td><td>${esc(p.task)}</td><td>${p.every} ${unit(v)}</td><td>${p.last} ${unit(v)} · ${p.date}</td><td>${t.due} ${unit(v)}</td><td>${t.left} ${unit(v)}</td><td>${tag(t.s)}</td><td><a onclick="doneNow('${p.id}')">done now</a> · <a onclick="del('p','${p.id}')">delete</a></td></tr>`}).join('')||'<tr><td colspan="8" class="mu">No plans yet.</td></tr>'}</table></div></div>
+<div class="c" id="logform"><h3>Log service or repair</h3><div class="g"><div><label>Vehicle</label><select id="lv" onchange="$('#pb').innerHTML=boxes(this.value);$('#lo').value=V(this.value).odo||''">${vopt(lastV)}</select></div>
+<div><label>Date</label><input id="ld" type="date" value="${today()}"></div><div><label>Type</label><select id="lt"><option>Service</option><option>Repair</option><option>Inspection</option><option>Tyres</option><option>Other</option></select></div>
+<div><label>Done by (mechanic / workshop)</label><input id="lb"></div><div><label>Reading (km or hours)</label><input id="lo" type="number" step="0.1" value="${V(lastV).odo||''}"></div><div><label>Cost (optional)</label><input id="lc" type="number" step="0.01"></div><div><label>Vehicle status after this job</label><select id="ls"><option value="">Keep as is</option>${stOpts(null)}</select></div></div>
+<label style="margin-top:10px">What was done / repaired</label><textarea id="lw" rows="3"></textarea>
+<label style="margin-top:10px">Service plans completed by this job</label><div id="pb">${boxes(lastV,pre)}</div>
+<p><button class="b" onclick="addLog()">Save log</button></p></div>
+<div class="c"><div class="row"><h3>Service and repair history</h3><select style="width:auto" onchange="hF=this.value;render()">${vopt(hF,'All vehicles')}</select></div>
+<div class="sc"><table><tr><th>Date</th><th>Vehicle</th><th>Type</th><th>Work done</th><th>By</th><th>Reading</th><th>Cost</th><th></th></tr>${S.l.filter(x=>!hF||x.vid===hF).sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(V(x.vid).plate)}</td><td>${esc(x.type)}</td><td style="white-space:normal;min-width:200px">${esc(x.what)}</td><td>${esc(x.by)}</td><td>${x.odo} ${unit(V(x.vid))}</td><td>${esc(x.cost)}</td><td><a onclick="del('l','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="8" class="mu">No records yet.</td></tr>'}</table></div></div>`}
+/* Reminders */
+function addRem(){if(!g('rd'))return alert('Enter the expiry or due date.');S.r.push({id:id(),vid:g('rv'),type:g('rt'),title:g('rtt').trim(),due:g('rd'),pre:+g('rp')||30,notes:g('rno').trim()});save();render()}
+function renew(i){const r=S.r.find(x=>x.id===i),d=prompt('New expiry date (YYYY-MM-DD)',r.due);if(d&&/^\d{4}-\d{2}-\d{2}$/.test(d)){r.due=d;save();render()}}
+function rem(){return `<div class="c"><h3>Add reminder</h3><div class="g"><div><label>Vehicle</label><select id="rv">${vopt(lastV,'General (not vehicle specific)')}</select></div>
+<div><label>Type</label><select id="rt">${['Insurance','Compliance document','Registration / road tax','Roadworthiness inspection','Driver licence','Other'].map(o=>`<option>${o}</option>`).join('')}</select></div>
+<div><label>Policy / document number or title</label><input id="rtt"></div><div><label>Expiry / due date</label><input id="rd" type="date"></div><div><label>Remind this many days before</label><input id="rp" type="number" value="${S.set.dw}"></div><div><label>Notes</label><input id="rno"></div></div>
+<p><button class="b" onclick="addRem()">Add reminder</button></p></div>
+<div class="c"><div class="sc"><table><tr><th>Vehicle</th><th>Type</th><th>Title / number</th><th>Due</th><th>Days left</th><th>Status</th><th>Notes</th><th></th></tr>${S.r.slice().sort((a,b)=>a.due.localeCompare(b.due)).map(r=>`<tr><td>${r.vid?esc(V(r.vid).plate):'General'}</td><td>${esc(r.type)}</td><td>${esc(r.title)}</td><td>${r.due}</td><td>${days(r.due)}</td><td>${tag(remS(r))}</td><td>${esc(r.notes)}</td><td><a onclick="renew('${r.id}')">renew</a> · <a onclick="del('r','${r.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="8" class="mu">No reminders yet.</td></tr>'}</table></div></div>`}
+/* Drivers */
+const drvNames=()=>[...new Set([...S.d.map(x=>x.driver),...S.v.map(v=>v.driver),...S.dr.filter(x=>x.active!=='no').map(x=>x.name)].filter(Boolean))];
+const drvList=()=>`<datalist id="dn">${drvNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`;
+function setDrv(vid){const n=g('dq_'+vid).trim();if(!n)return alert('Enter the driver name.');S.d.push({id:id(),vid,date:dD,driver:n,at:new Date().toTimeString().slice(0,5)});save();render()}
+function drivers(){if(!S.v.length)return need();dD=dD||today();
+return `${drvList()}<div class="c"><div class="row"><h3>Who is driving</h3><input type="date" style="width:auto" value="${dD}" onchange="dD=this.value||today();render()"></div><div class="sc"><table><tr><th>Vehicle</th><th>Driver on ${dD}</th><th>Change driver</th></tr>${S.v.map(v=>{const c=S.d.filter(x=>x.vid===v.id&&x.date===dD).pop();return `<tr><td><b>${esc(v.plate)}</b> ${esc(v.brand)}</td><td>${c?`<b>${esc(c.driver)}</b> <span class="mu">${c.at||''}</span>`:'<span class="mu">not set'+(v.driver?' · usual: '+esc(v.driver):'')+'</span>'}</td><td><input id="dq_${v.id}" list="dn" placeholder="driver name" style="width:160px"> <button class="s" onclick="setDrv('${v.id}')">Set</button></td></tr>`}).join('')}</table></div><p class="mu">If the driver changes during the day, set the new name again. The last entry of the day counts and every change stays in the history.</p></div>
+<div class="c"><div class="row"><h3>Driver history</h3><select style="width:auto" onchange="dF=this.value;render()">${vopt(dF,'All vehicles')}</select></div><div class="sc"><table><tr><th>Date</th><th>Time</th><th>Vehicle</th><th>Driver</th><th></th></tr>${S.d.filter(x=>!dF||x.vid===dF).slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.at||'').localeCompare(a.at||'')).map(x=>`<tr><td>${x.date}</td><td>${x.at||''}</td><td>${esc(V(x.vid).plate)}</td><td>${esc(x.driver)}</td><td><a onclick="del('d','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="5" class="mu">No entries yet.</td></tr>'}</table></div></div>`}
+/* Planner */
+function addTask(){if(!g('tt').trim()||!g('td'))return alert('Enter a date and a task or route title.');
+const dr=g('tdr').trim()||(S.d.filter(x=>x.vid===g('tv')&&x.date===g('td')).pop()||{}).driver||'';
+S.t.push({id:id(),date:g('td'),time:g('tm'),title:g('tt').trim(),vid:g('tv'),driver:dr,from:g('tf').trim(),to:g('tto').trim(),stops:g('ts').trim(),notes:g('tn').trim(),done:false});save();render()}
+function togTask(i){const t=S.t.find(x=>x.id===i);t.done=!t.done;save();render()}
+function mapLink(t){if(!t.to)return'';const e=encodeURIComponent,w=t.stops?t.stops.split('\n').filter(Boolean).join('|'):'';return 'https://www.google.com/maps/dir/?api=1'+(t.from?'&origin='+e(t.from):'')+'&destination='+e(t.to)+(w?'&waypoints='+e(w):'')+'&travelmode=driving'}
+function planner(){const t0=today();let L=S.t.slice();if(tF==='today')L=L.filter(t=>t.date===t0||(!t.done&&t.date<t0));else if(tF==='up')L=L.filter(t=>t.date>=t0);L.sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''));
+return `${drvList()}<div class="c"><h3>Add task or route</h3><div class="g"><div><label>Date</label><input id="td" type="date" value="${t0}"></div><div><label>Time</label><input id="tm" type="time"></div><div><label>Task / route title</label><input id="tt" placeholder="e.g. Airport pickup"></div><div><label>Vehicle</label><select id="tv">${vopt('','Not assigned')}</select></div><div><label>Driver (blank = driver of the day)</label><input id="tdr" list="dn"></div><div><label>From</label><input id="tf"></div><div><label>To</label><input id="tto"></div></div><label style="margin-top:10px">Stops in between (one per line)</label><textarea id="ts" rows="2"></textarea><label style="margin-top:10px">Notes</label><input id="tn"><p><button class="b" onclick="addTask()">Add to planner</button></p></div>
+<div class="c"><div class="row"><h3>Tasks and routes</h3><select style="width:auto" onchange="tF=this.value;render()"><option value="today" ${tF==='today'?'selected':''}>Today and unfinished</option><option value="up" ${tF==='up'?'selected':''}>Upcoming</option><option value="all" ${tF==='all'?'selected':''}>All</option></select></div>${L.map(t=>{const m=mapLink(t),late=!t.done&&t.date<t0;return `<div class="al"><div class="row"><label style="display:flex;gap:8px;align-items:flex-start;color:var(--tx);font-size:15px"><input type="checkbox" style="width:auto;margin-top:4px" ${t.done?'checked':''} onchange="togTask('${t.id}')"><span ${t.done?'style="text-decoration:line-through;opacity:.6"':''}><b>${esc(t.title)}</b> ${late?'<span class="t er">Not done</span>':''}<br><span class="mu">${t.date} ${t.time||''}${t.vid?' · '+esc(V(t.vid).plate):''}${t.driver?' · '+esc(t.driver):''}</span>${t.from||t.to?`<br>${esc(t.from)}${t.stops?' → '+t.stops.split('\n').filter(Boolean).map(esc).join(' → '):''} → ${esc(t.to)}`:''}${t.notes?`<br><span class="mu">${esc(t.notes)}</span>`:''}</span></label><span>${m?`<a href="${m}" target="_blank" rel="noopener">route map</a> · `:''}<a onclick="del('t','${t.id}')">delete</a></span></div></div>`}).join('')||'<span class="mu">Nothing planned for this view.</span>'}</div>`}
+/* Locations (Traccar, read only) */
+function saveCfg(){S.cfg={url:g('cu').trim(),token:g('ct').trim()};save();loadLoc()}
+async function loadLoc(){const c=S.cfg||{};if(!c.url||!c.token){LM='Enter the Traccar URL and API token.';return render()}
+try{const o={headers:{Authorization:'Bearer '+c.token,Accept:'application/json'}},b=c.url.replace(/\/+$/,''),j=u=>fetch(b+u,o).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()});
+const [d,p]=await Promise.all([j('/api/devices'),j('/api/positions')]);LOC={d,p,at:new Date()};LM=''}catch(e){LM='Could not read from Traccar ('+e.message+'). This usually means the browser blocked the request: open this app from your own server and allow it in Traccar CORS settings or put both behind the same domain.'}
+if(tab==='l')render()}
+setInterval(()=>{if(tab==='l'&&S.cfg&&S.cfg.url&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||''))loadLoc()},60000);
+function locs(){const c=S.cfg||{},dv=LOC?LOC.d:[],ps=LOC?LOC.p:[];
+return `<div class="c"><h3>Traccar connection (location only)</h3><div class="g"><div><label>Traccar server URL</label><input id="cu" value="${esc(c.url)}" placeholder="https://traccar.example.com"></div><div><label>API token</label><input id="ct" type="password" value="${esc(c.token)}"></div></div><p><button class="b" onclick="saveCfg()">Save and refresh</button></p><p class="mu">Enter each vehicle Traccar device ID in its vehicle record. The token stays in this browser and is not included in backups.</p>${LM?`<p class="er">${esc(LM)}</p>`:''}</div>
+<div class="c"><h3>Vehicle locations</h3>${LOC?`<p class="mu">Updated ${LOC.at.toLocaleTimeString()}</p>`:''}<div class="sc"><table><tr><th>Vehicle</th><th>Status</th><th>Speed</th><th>Last update</th><th>Position</th></tr>${S.v.map(v=>{const d=dv.find(x=>String(x.id)===String(v.tid)),p=d&&ps.find(x=>x.deviceId===d.id);return `<tr><td><b>${esc(v.plate)}</b></td><td>${!v.tid?'<span class="mu">no device ID</span>':d?esc(d.status):'–'}</td><td>${p?Math.round(p.speed*1.852)+' km/h':'–'}</td><td>${p?new Date(p.fixTime).toLocaleString():'–'}</td><td>${p?`<a href="https://www.google.com/maps?q=${p.latitude},${p.longitude}" target="_blank" rel="noopener">${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}</a>`:'–'}</td></tr>`}).join('')}</table></div></div>
+${dv.length?`<div class="c"><h3>Traccar devices (to find IDs)</h3><div class="sc"><table><tr><th>ID</th><th>Name</th><th>Status</th></tr>${dv.map(d=>`<tr><td>${d.id}</td><td>${esc(d.name)}</td><td>${esc(d.status)}</td></tr>`).join('')}</table></div></div>`:''}`}
+/* Settings */
+const chk=()=>S.set.chk.split('\n').map(s=>s.trim()).filter(Boolean);
+function saveSet(){S.set={co:g('s_co').trim(),cur:g('s_cur').trim()||'SRD',dw:+g('s_dw')||30,sp:Math.min(100,Math.max(0,+g('s_sp')||10)),chk:g('s_chk')};save();render()}
+function wipe(){if(confirm('Erase ALL data in this browser?')&&confirm('This cannot be undone. Continue?')){const c=S.cfg,s=S.set;S={v:[],f:[],p:[],l:[],r:[],d:[],t:[],dr:[],i:[],n:[],x:[],cfg:c,set:s};save();render()}}
+function settings(){const s=S.set;return `<div class="c"><h3>Settings</h3><div class="g"><div><label>Company / fleet name</label><input id="s_co" value="${esc(s.co)}"></div><div><label>Currency</label><input id="s_cur" value="${esc(s.cur)}"></div><div><label>Warn for licences and documents (days before)</label><input id="s_dw" type="number" value="${s.dw}"></div><div><label>Warn for services when this % of the interval is left</label><input id="s_sp" type="number" value="${s.sp}"></div></div><label style="margin-top:10px">Pre-trip inspection checklist (one item per line)</label><textarea id="s_chk" rows="8">${esc(s.chk)}</textarea><p><button class="b" onclick="saveSet()">Save settings</button></p></div><div class="c"><h3>Reset</h3><p class="mu">Erase all vehicles, fuel, drivers and every other record in this browser. Copy a backup first.</p><button class="s x" onclick="wipe()">Erase all data</button></div>`}
+/* Driver register */
+let drF=null;
+const DF=[['name','Full name'],['phone','Phone'],['idn','ID number'],['lic','Licence number'],['cat','Licence category'],['iss','Licence issued','date'],['exp','Licence expiry','date'],['med','Medical / certificate expiry','date'],['hire','Hire date','date']];
+function editDr(i){drF=i?Object.assign({},S.dr.find(x=>x.id===i)):{id:'',active:'yes'};render()}
+function keepDr(){DF.forEach(([k])=>drF[k]=g('dr_'+k));drF.active=g('dr_active');drF.notes=g('dr_notes')}
+async function drPic(inp){keepDr();if(inp.files[0])drF.photo=await shrink(inp.files[0]);render()}
+function saveDr(){keepDr();if(!drF.name.trim())return alert('Enter the driver name.');if(drF.id)S.dr[S.dr.findIndex(x=>x.id===drF.id)]=drF;else{drF.id=id();S.dr.push(drF)}save();drF=null;render()}
+function drvReg(){
+if(drF)return `<div class="c"><h3>${drF.id?'Edit':'Add'} driver</h3><div class="g">${DF.map(([k,n,t])=>`<div><label>${n}</label><input id="dr_${k}" type="${t||'text'}" value="${esc(drF[k])}"></div>`).join('')}<div><label>Status</label><select id="dr_active"><option value="yes" ${drF.active!=='no'?'selected':''}>Active</option><option value="no" ${drF.active==='no'?'selected':''}>Inactive</option></select></div></div><label style="margin-top:10px">Notes</label><textarea id="dr_notes" rows="2">${esc(drF.notes)}</textarea><label style="margin-top:10px">Photo of driver or licence</label><input type="file" accept="image/*" onchange="drPic(this)">${drF.photo?`<div class="ph"><img src="${drF.photo}"></div>`:''}<p><button class="b" onclick="saveDr()">Save driver</button> <button class="s" onclick="drF=null;render()">Cancel</button></p></div>`;
+const st=d=>d?(days(d)<0?'er':days(d)<=S.set.dw?'wa':'ok'):'';
+return `<div class="c"><div class="row"><h3>Driver register</h3><button class="b" onclick="editDr()">+ Add driver</button></div><div class="sc"><table><tr><th>Name</th><th>Phone</th><th>Licence no.</th><th>Category</th><th>Licence expiry</th><th>Medical expiry</th><th>Status</th><th></th></tr>${S.dr.map(x=>`<tr><td>${x.photo?`<img src="${x.photo}" style="height:28px;border-radius:6px;vertical-align:middle"> `:''}<b>${esc(x.name)}</b></td><td>${esc(x.phone)}</td><td>${esc(x.lic)}</td><td>${esc(x.cat)}</td><td>${x.exp?x.exp+' '+tag(st(x.exp)):''}</td><td>${x.med?x.med+' '+tag(st(x.med)):''}</td><td>${x.active==='no'?'Inactive':'Active'}</td><td><a onclick="editDr('${x.id}')">edit</a> · <a onclick="del('dr','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="8" class="mu">No drivers yet.</td></tr>'}</table></div></div>`}
+/* Inspections */
+function addInsp(){const v=V(g('iv'));if(!v.id)return alert('Choose a vehicle.');const fail=chk().filter((c,k)=>g('ic'+k)==='fail'),o=g('io');
+S.i.push({id:id(),vid:v.id,date:g('idt'),driver:g('idr').trim()||(S.d.filter(x=>x.vid===v.id&&x.date===g('idt')).pop()||{}).driver||'',fail,notes:g('inn').trim(),res:false});
+if(o!==''&&+o>(+v.odo||0))v.odo=+o;if(fail.length)v.status='defect';lastV=v.id;save();render()}
+function resInsp(i){S.i.find(x=>x.id===i).res=true;save();render()}
+function insp(){if(!S.v.length)return need();
+return `${drvList()}<div class="c"><h3>Pre-trip inspection</h3><div class="g"><div><label>Vehicle</label><select id="iv">${vopt(lastV)}</select></div><div><label>Date</label><input id="idt" type="date" value="${today()}"></div><div><label>Driver (blank = driver of the day)</label><input id="idr" list="dn"></div><div><label>Reading (optional)</label><input id="io" type="number" step="0.1"></div></div><div class="g" style="margin-top:10px">${chk().map((c,k)=>`<div><label>${esc(c)}</label><select id="ic${k}"><option value="ok">OK</option><option value="fail">Fail</option></select></div>`).join('')}</div><label style="margin-top:10px">Notes</label><textarea id="inn" rows="2"></textarea><p><button class="b" onclick="addInsp()">Save inspection</button></p></div>
+<div class="c"><h3>Inspection history</h3><div class="sc"><table><tr><th>Date</th><th>Vehicle</th><th>Driver</th><th>Result</th><th>Notes</th><th></th></tr>${S.i.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(V(x.vid).plate)}</td><td>${esc(x.driver)}</td><td>${x.fail.length?`<span class="t er">Failed</span> ${esc(x.fail.join(', '))}${x.res?' <span class="mu">(resolved)</span>':''}`:'<span class="t ok">Pass</span>'}</td><td style="white-space:normal">${esc(x.notes)}</td><td>${x.fail.length&&!x.res?`<a onclick="resInsp('${x.id}')">mark resolved</a> · `:''}<a onclick="del('i','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="6" class="mu">No inspections yet.</td></tr>'}</table></div></div>`}
+/* Incidents and expenses */
+const INC=['Accident','Damage','Breakdown','Traffic fine','Theft','Other'],EXC=['Tolls','Parking','Traffic fine','Insurance premium','Tyres','Washing','Registration / tax','Other'];
+const dd=(vid,date)=>(S.d.filter(x=>x.vid===vid&&x.date===date).pop()||{}).driver||'';
+function addInc(){const v=V(g('nv'));if(!v.id||!g('nd').trim())return alert('Choose a vehicle and describe the incident.');S.n.push({id:id(),vid:v.id,date:g('ndt'),type:g('nt'),driver:g('nr').trim()||dd(v.id,g('ndt')),desc:g('nd').trim(),cost:g('nc'),st:g('ns')});lastV=v.id;save();render()}
+function closeInc(i){S.n.find(x=>x.id===i).st='closed';save();render()}
+function addExp(){const v=V(g('xv'));if(!v.id||!(+g('xa')>0))return alert('Choose a vehicle and enter the amount.');S.x.push({id:id(),vid:v.id,date:g('xd'),cat:g('xc'),amt:+g('xa'),note:g('xn').trim()});lastV=v.id;save();render()}
+function costs(){if(!S.v.length)return need();const t0=today(),o=a=>a.map(x=>`<option>${x}</option>`).join('');
+return `${drvList()}<div class="c"><h3>Log incident, accident or fine</h3><div class="g"><div><label>Vehicle</label><select id="nv">${vopt(lastV)}</select></div><div><label>Date</label><input id="ndt" type="date" value="${t0}"></div><div><label>Type</label><select id="nt">${o(INC)}</select></div><div><label>Driver (blank = driver of the day)</label><input id="nr" list="dn"></div><div><label>Cost (${esc(S.set.cur)})</label><input id="nc" type="number" step="0.01"></div><div><label>Status</label><select id="ns"><option value="open">Open</option><option value="closed">Closed</option></select></div></div><label style="margin-top:10px">What happened</label><textarea id="nd" rows="2"></textarea><p><button class="b" onclick="addInc()">Save incident</button></p>
+<div class="sc"><table><tr><th>Date</th><th>Vehicle</th><th>Type</th><th>Driver</th><th>Description</th><th>Cost</th><th>Status</th><th></th></tr>${S.n.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(V(x.vid).plate)}</td><td>${esc(x.type)}</td><td>${esc(x.driver)}</td><td style="white-space:normal">${esc(x.desc)}</td><td>${esc(x.cost)}</td><td>${x.st==='closed'?'Closed':'<span class="t wa">Open</span>'}</td><td>${x.st!=='closed'?`<a onclick="closeInc('${x.id}')">close</a> · `:''}<a onclick="del('n','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="8" class="mu">No incidents yet.</td></tr>'}</table></div></div>
+<div class="c"><h3>Other expenses (tolls, parking, tyres, insurance and more)</h3><div class="g"><div><label>Vehicle</label><select id="xv">${vopt(lastV)}</select></div><div><label>Date</label><input id="xd" type="date" value="${t0}"></div><div><label>Category</label><select id="xc">${o(EXC)}</select></div><div><label>Amount (${esc(S.set.cur)})</label><input id="xa" type="number" step="0.01"></div><div><label>Note</label><input id="xn"></div></div><p><button class="b" onclick="addExp()">Save expense</button></p>
+<div class="sc"><table><tr><th>Date</th><th>Vehicle</th><th>Category</th><th>Amount</th><th>Note</th><th></th></tr>${S.x.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${x.date}</td><td>${esc(V(x.vid).plate)}</td><td>${esc(x.cat)}</td><td>${x.amt}</td><td>${esc(x.note)}</td><td><a onclick="del('x','${x.id}')">delete</a></td></tr>`).join('')||'<tr><td colspan="6" class="mu">No expenses yet.</td></tr>'}</table></div></div>`}
+/* Reports */
+let rK='fuel',rV='',rF='',rT='',csvT='';
+const inR=d=>(!rF||d>=rF)&&(!rT||d<=rT),vf=x=>!rV||x.vid===rV,asc=(a,b)=>a.date.localeCompare(b.date),pn=i=>V(i).plate||'';
+const sm=(a,vid,k)=>a.filter(x=>x.vid===vid&&inR(x.date)).reduce((t,x)=>t+(+x[k]||0),0);
+const RP={
+fuel:['Fuel log',()=>{const c=cons(S.f);return[['Date','Vehicle','Driver','Liters','Reading','Cost','Consumption'],S.f.filter(x=>vf(x)&&inR(x.date)).sort(asc).map(x=>[x.date,pn(x.vid),dd(x.vid,x.date),x.l,x.odo,x.cost||'',c[x.id]||''])]}],
+fsum:['Fuel summary per vehicle',()=>[['Vehicle','Liters','Fuel cost','Distance / hours','Avg consumption','Cost per km / hour'],S.v.filter(v=>!rV||v.id===rV).map(v=>{const f=S.f.filter(x=>x.vid===v.id&&inR(x.date)).sort((a,b)=>a.odo-b.odo),L=f.reduce((s,x)=>s+x.l,0),C=f.reduce((s,x)=>s+(+x.cost||0),0),D=f.length>1?f[f.length-1].odo-f[0].odo:0,L2=L-(f[0]?f[0].l:0),C2=C-(f[0]?(+f[0].cost||0):0);return[v.plate,L.toFixed(1),C.toFixed(2),D+' '+unit(v),D>0?(unit(v)==='h'?(L2/D).toFixed(1)+' L/h':(L2/D*100).toFixed(1)+' L/100 km'):'',D>0?(C2/D).toFixed(2):'']})]],
+svc:['Service and repair log',()=>[['Date','Vehicle','Type','Work done','Done by','Reading','Cost'],S.l.filter(x=>vf(x)&&inR(x.date)).sort(asc).map(x=>[x.date,pn(x.vid),x.type,x.what,x.by,x.odo,x.cost||''])]],
+drv:['Daily driver log',()=>[['Date','Time','Vehicle','Driver'],S.d.filter(x=>vf(x)&&inR(x.date)).sort(asc).map(x=>[x.date,x.at||'',pn(x.vid),x.driver])]],
+lic:['Driver licence status',()=>[['Driver','Phone','Licence no.','Category','Licence expiry','Days left','Medical expiry','Status'],S.dr.map(x=>[x.name,x.phone,x.lic,x.cat,x.exp,x.exp?days(x.exp):'',x.med,x.active==='no'?'Inactive':'Active'])]],
+rem:['Expiry and reminder list',()=>[['Vehicle','Type','Title','Due','Days left'],S.r.filter(vf).sort((a,b)=>a.due.localeCompare(b.due)).map(r=>[r.vid?pn(r.vid):'General',r.type,r.title,r.due,days(r.due)])]],
+exp:['Incidents and expenses',()=>[['Date','Vehicle','Kind','Category / type','Description','Driver','Amount','Status'],[...S.n.filter(x=>vf(x)&&inR(x.date)).map(x=>[x.date,pn(x.vid),'Incident',x.type,x.desc,x.driver,x.cost||'',x.st==='closed'?'Closed':'Open']),...S.x.filter(x=>vf(x)&&inR(x.date)).map(x=>[x.date,pn(x.vid),'Expense',x.cat,x.note,'',x.amt,''])].sort((a,b)=>a[0].localeCompare(b[0]))]],
+insp:['Inspection log',()=>[['Date','Vehicle','Driver','Result','Notes','Resolved'],S.i.filter(x=>vf(x)&&inR(x.date)).sort(asc).map(x=>[x.date,pn(x.vid),x.driver,x.fail.length?'FAILED: '+x.fail.join(', '):'Pass',x.notes,x.fail.length?(x.res?'Yes':'No'):''])]],
+cost:['Total cost per vehicle',()=>[['Vehicle','Fuel','Service and repairs','Incidents','Other expenses','Total'],S.v.filter(v=>!rV||v.id===rV).map(v=>{const F=sm(S.f,v.id,'cost'),M=sm(S.l,v.id,'cost'),I=sm(S.n,v.id,'cost'),X=sm(S.x,v.id,'amt');return[v.plate,F.toFixed(2),M.toFixed(2),I.toFixed(2),X.toFixed(2),(F+M+I+X).toFixed(2)]})]],
+stat:['Vehicle status list',()=>[['Vehicle','Brand','Model','Status','Reading','Driver today'],S.v.filter(v=>!rV||v.id===rV).map(v=>[v.plate,v.brand,v.model,(ST[v.status||'free']||ST.free)[0],v.odo||0,dd(v.id,today())])]],
+task:['Planner log',()=>[['Date','Time','Title','Vehicle','Driver','From','To','Done'],S.t.filter(x=>(!rV||x.vid===rV)&&inR(x.date)).sort(asc).map(x=>[x.date,x.time||'',x.title,pn(x.vid),x.driver,x.from,x.to,x.done?'Yes':'No'])]]};
+function copyCsv(){const [t,fn]=RP[rK],[h,rows]=fn(),q=c=>'"'+String(c==null?'':c).replace(/"/g,'""')+'"';csvT=[h,...rows].map(r=>r.map(q).join(',')).join('\n');try{navigator.clipboard.writeText(csvT)}catch(e){}render()}
+function reports(){const [title,fn]=RP[rK],[h,rows]=fn();
+return `<div class="c"><h3>Reports and logs</h3><div class="g"><div><label>Report</label><select onchange="rK=this.value;csvT='';render()">${Object.keys(RP).map(k=>`<option value="${k}" ${k===rK?'selected':''}>${RP[k][0]}</option>`).join('')}</select></div><div><label>Vehicle</label><select onchange="rV=this.value;csvT='';render()">${vopt(rV,'All vehicles')}</select></div><div><label>From</label><input type="date" value="${rF}" onchange="rF=this.value;csvT='';render()"></div><div><label>To</label><input type="date" value="${rT}" onchange="rT=this.value;csvT='';render()"></div></div><p><button class="s" onclick="copyCsv()">Copy as CSV</button> <button class="s" onclick="window.print()">Print</button></p></div>
+<div class="c"><h3>${title}</h3><p class="mu">${rows.length} rows${rF||rT?' · '+(rF||'start')+' to '+(rT||'today'):''}</p><div class="sc"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')||'<tr><td class="mu">No data for this selection.</td></tr>'}</table></div></div>
+${csvT?`<div class="c"><label>CSV text (copied, paste it into Excel or Sheets)</label><textarea rows="6" onclick="this.select()">${esc(csvT)}</textarea></div>`:''}`}
+/* Backup */
+function backup(){return `<div class="c"><h3>Backup and restore</h3><p class="mu">Your data is stored only in this browser on this device. Copy the text below and keep it somewhere safe. To restore or move to another device, paste it into the box and press Import.</p>
+<textarea id="bk" rows="8">${esc(JSON.stringify(Object.assign({},S,{cfg:{}})))}</textarea><p><button class="s" onclick="$('#bk').select();try{navigator.clipboard.writeText($('#bk').value)}catch(e){document.execCommand('copy')}">Copy</button> <button class="b" onclick="impData()">Import from box</button></p></div>`}
+function impData(){try{const d=JSON.parse(g('bk'));if(!d.v||!d.f)throw 0;if(confirm('Replace all data in this browser with the pasted backup?')){S=Object.assign({v:[],f:[],p:[],l:[],r:[],d:[],t:[],dr:[],i:[],n:[],x:[],set:S.set},d,{cfg:S.cfg||{}});save();render()}}catch(e){alert('That text is not a valid backup.')}}
+render();
+</script></body></html>
+
+</body></html>
