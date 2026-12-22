@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Inloggen · {{ S.company_name }}{% endblock %}
+{% block content %}
+<div class="card login-box">
+  <h1>{{ S.company_name }}</h1>
+  <form method="post">{{ csrf() }}
+    <div class="field"><label>Gebruikersnaam</label><input name="username" required autofocus></div>
+    <div class="field"><label>Wachtwoord</label><input type="password" name="password" required></div>
+    <button class="big" style="width:100%">Inloggen</button>
+  </form>
+</div>
+{% endblock %}

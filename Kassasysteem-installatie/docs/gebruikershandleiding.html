@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Gebruikershandleiding – Kassa- en factuursysteem</title>
+<link rel="stylesheet" href="handleiding.css">
+</head>
+<body>
+<div class="cover">
+  <h1>Gebruikershandleiding</h1>
+  <div class="sub">Kassa- en factuursysteem voor keuringen en verzekeringen · voor kassiers en beheerders</div>
+</div>
+
+<div class="toc"><b>Inhoud</b>
+<ol>
+  <li><a href="#inloggen">Inloggen en het scherm</a></li>
+  <li><a href="#vb1">Voorbeeld 1 – Keuring, contant betaald</a></li>
+  <li><a href="#vb2">Voorbeeld 2 – Verzekering, later betalen</a></li>
+  <li><a href="#vb3">Voorbeeld 3 – Klant betaalt een deel</a></li>
+  <li><a href="#vb4">Voorbeeld 4 – Klant komt later betalen</a></li>
+  <li><a href="#zoeken">Zoeken, klanten en voertuigen</a></li>
+  <li><a href="#printen">Bon en factuur printen of mailen</a></li>
+  <li><a href="#rapporten">Rapporten (dagrapport)</a></li>
+  <li><a href="#beheer">Beheerpaneel (beheerder)</a></li>
+  <li><a href="#kas">Kasafsluiting – einde van de dag (beheerder)</a></li>
+  <li><a href="#admin">Overige beheerderstaken</a></li>
+  <li><a href="#vragen">Veelgestelde vragen</a></li>
+</ol></div>
+
+<h2 id="inloggen">1. Inloggen en het scherm</h2>
+<p>Open <b>Kassasysteem</b> op het bureaublad (of het adres dat u van de beheerder kreeg) en log in met uw eigen gebruikersnaam en wachtwoord. Werk altijd onder <b>uw eigen naam</b>: elke betaling wordt op naam van de kassier geregistreerd.</p>
+<img class="shot narrow" src="img/01-inloggen.jpg" alt="Inlogscherm"><div class="cap">Inlogscherm</div>
+<p>Na het inloggen ziet u het <b>Overzicht</b>:</p>
+<img class="shot" src="img/02-overzicht.jpg" alt="Overzicht"><div class="cap">Overzicht: vandaag ontvangen, totaal openstaand, zoeken, te laat betaalde en laatste facturen</div>
+<table>
+  <tr><th>Menu</th><th>Wat vindt u daar</th></tr>
+  <tr><td><span class="btn">+ Nieuwe factuur</span></td><td>Een klant laten betalen of een factuur maken (dit gebruikt u het meest)</td></tr>
+  <tr><td>Overzicht</td><td>Startscherm met de cijfers van vandaag</td></tr>
+  <tr><td>Facturen</td><td>Alle facturen, zoeken en filteren</td></tr>
+  <tr><td>Openstaand</td><td>Facturen die nog (gedeeltelijk) betaald moeten worden</td></tr>
+  <tr><td>Klanten</td><td>Klanten met hun voertuigen en facturen</td></tr>
+  <tr><td>Rapporten</td><td>Wat er ontvangen is per dag/periode, per betaalwijze en per kassier</td></tr>
+  <tr><td><i>Beheer, Kasafsluiting, Diensten &amp; prijzen, Instellingen, Gebruikers</i></td><td>Alleen zichtbaar voor beheerders</td></tr>
+  <tr><td>Help</td><td>Deze handleiding</td></tr>
+</table>
+<div class="tip"><b>Bedragen invullen:</b> u mag <code>850</code>, <code>1.250</code>, <code>1.250,00</code> of <code>1250,50</code> typen. Het systeem begrijpt het allemaal. Bedragen worden getoond als <b>SRD 1.250,00</b>.</div>
+
+<h2 id="vb1">2. Voorbeeld 1 – Keuring, contant betaald</h2>
+<div class="ex"><b class="t">Situatie</b>Ravi Ramdin (tel. 8765432) laat zijn Nissan Note met kenteken <b>PK-45-67</b> keuren. De keuring kost SRD 850. Hij betaalt contant met een biljet van SRD 1.000.</div>
+<ol>
+  <li>Klik <span class="btn">+ Nieuwe factuur</span>.</li>
+  <li><b>1. Klant</b> – typ in het zoekveld een deel van de naam, het telefoonnummer óf het kenteken, bijv. <code>PK-45</code>. Klik op de juiste klant in de lijst.
+    <img class="shot" src="img/03-klant-zoeken.jpg" alt="Klant zoeken"><div class="cap">Zoeken op kenteken: de klant verschijnt direct</div>
+    Is het een <b>nieuwe klant</b>? Vul dan gewoon de naam, telefoon (en e-mail) in de velden eronder in. De klant wordt automatisch aangemaakt.</li>
+  <li><b>2. Voertuig</b> – bij een bestaande klant wordt het voertuig automatisch ingevuld. Bij een nieuw voertuig: vul kenteken, merk en model in.</li>
+  <li><b>3. Diensten</b> – kies in <i>"+ Dienst uit prijslijst toevoegen…"</i> de dienst <b>Keuring personenauto</b>. De prijs (850,00) wordt ingevuld. Een lege regel kunt u weghalen met het rode <b>×</b>.
+    <img class="shot" src="img/04-nieuwe-factuur.jpg" alt="Nieuwe factuur"><div class="cap">Klant gekozen, voertuig automatisch ingevuld, dienst toegevoegd: totaal SRD 850,00</div></li>
+  <li><b>4. Betaling</b> – laat <b>Nu betaald</b> aan staan. Betaalwijze: <b>Contant</b>. Laat <i>Betaald bedrag</i> leeg (= volledig bedrag). Typ bij <i>Contant ontvangen</i> <code>1000</code>: het systeem toont <b>Wisselgeld: 150,00</b>.
+    <img class="shot" src="img/05-betaling.jpg" alt="Betaling"><div class="cap">Nu betaald, contant, wisselgeld wordt berekend</div></li>
+  <li>Klik <span class="btn">Opslaan &amp; bon printen</span>. De factuur wordt opgeslagen en de <b>80 mm bon</b> wordt geprint met de stempel <b>BETAALD</b>.</li>
+</ol>
+
+<h2 id="vb2">3. Voorbeeld 2 – Verzekering, later betalen</h2>
+<div class="ex"><b class="t">Situatie</b>Johan Wong (johan.wong@example.com) sluit een all-risk (casco) verzekering af voor zijn Mitsubishi L200, kenteken <b>PE-77-88</b>. De premie is SRD 6.800. Hij betaalt over 14 dagen per bankoverschrijving.</div>
+<ol>
+  <li><span class="btn">+ Nieuwe factuur</span> → vul naam, telefoon en <b>e-mailadres</b> in.</li>
+  <li>Voertuig: <code>PE-77-88</code>, Mitsubishi, L200. Bij <i>Referentie</i> kunt u het <b>polisnummer</b> invullen.</li>
+  <li>Dienst: <b>Verzekeringspremie all risk (casco)</b>, prijs <code>6.800</code>.</li>
+  <li>Kies <b>Later betalen</b>. De vervaldatum staat automatisch op vandaag + 14 dagen (u kunt die aanpassen).</li>
+  <li>Laat <i>"Factuur nu naar klant mailen"</i> aangevinkt: de klant krijgt de factuur met het openstaande bedrag en de bankgegevens per e-mail.</li>
+  <li>Klik <span class="btn">Openstaande factuur opslaan</span>. De factuur staat nu onder <b>Openstaand</b>. Wilt u de klant iets meegeven? Klik <span class="btn">Bon printen (80 mm)</span>: er komt <b>NOG TE BETALEN</b> en "Betalen vóór" op de bon.</li>
+</ol>
+
+<h2 id="vb3">4. Voorbeeld 3 – Klant betaalt een deel</h2>
+<div class="ex"><b class="t">Situatie</b>Sharda Jaggan laat haar Hyundai Tucson (<b>PB-11-22</b>) keuren (SRD 850) en betaalt de WA-premie (SRD 2.500). Totaal SRD 3.350. Ze betaalt nu SRD 1.500 contant; de rest later.</div>
+<ol>
+  <li>Maak de factuur zoals in voorbeeld 1, met twee diensten: <b>Keuring personenauto</b> en <b>Verzekeringspremie WA</b>.</li>
+  <li>Kies <b>Nu betaald</b>, betaalwijze <b>Contant</b>, en vul bij <i>Betaald bedrag</i> <code>1.500</code> in.</li>
+  <li>Opslaan. De factuur krijgt de status <b>Deels betaald</b> en er staat nog SRD 1.850,00 open:</li>
+</ol>
+<img class="shot" src="img/06-factuur.jpg" alt="Factuur deels betaald"><div class="cap">Factuur met status "Deels betaald": totaal 3.350, betaald 1.500, openstaand 1.850</div>
+<img class="shot narrow" src="img/08-bon.jpg" alt="80 mm bon"><div class="cap">De 80 mm bon: betaling, openstaand bedrag, "NOG TE BETALEN", vervaldatum en bankgegevens</div>
+
+<h2 id="vb4">5. Voorbeeld 4 – Klant komt later betalen</h2>
+<div class="ex"><b class="t">Situatie</b>Sharda Jaggan komt een week later de resterende SRD 1.850 met PIN betalen.</div>
+<ol>
+  <li>Klik in het menu op <b>Openstaand</b> (of zoek op naam, telefoon of kenteken <code>PB-11-22</code>).
+    <img class="shot" src="img/09-openstaand.jpg" alt="Openstaande facturen"><div class="cap">Alle openstaande facturen met status (Open, Deels betaald, Te laat) en totalen</div></li>
+  <li>Klik op het factuurnummer. Rechts staat <b>Betaling ontvangen</b>: het bedrag staat al op het openstaande saldo (1.850,00).
+    <img class="shot" src="img/07-betaling-ontvangen.jpg" alt="Betaling ontvangen"><div class="cap">Betaling ontvangen bij een bestaande factuur</div></li>
+  <li>Kies betaalwijze <b>PIN</b>, vul eventueel het nummer van de PIN-bon in bij <i>Referentie</i>.</li>
+  <li>Klik <span class="btn">Betaling opslaan &amp; bon printen</span>. De status wordt <b>Betaald</b> en de bon wordt geprint.</li>
+</ol>
+<div class="warn">Het systeem accepteert nooit méér dan het openstaande bedrag. Betaalt een klant te veel, geef dan wisselgeld terug en registreer alleen het openstaande bedrag.</div>
+
+<h2 id="zoeken">6. Zoeken, klanten en voertuigen</h2>
+<ul>
+  <li><b>Zoeken</b> kan overal op factuurnummer, naam, telefoon, referentie (polisnr.) en <b>kenteken</b>. Streepjes en spaties in het kenteken maken niet uit: <code>pk4567</code> vindt ook <code>PK-45-67</code>.</li>
+  <li><b>Klanten</b> → klik op een naam: u ziet gegevens, voertuigen, alle facturen en het totaal openstaand bedrag. Hier kunt u <b>Klant wijzigen</b>, een <b>voertuig toevoegen</b> of direct <b>+ Nieuwe factuur</b> maken voor deze klant.</li>
+  <li><b>Facturen</b> → tabbladen <i>Alle / Openstaand / Te laat / Betaald / Geannuleerd</i> en een datumfilter. Onderaan staan de totalen van de lijst.</li>
+</ul>
+
+<h2 id="printen">7. Bon en factuur printen of mailen</h2>
+<table>
+  <tr><th>Knop (op de factuur)</th><th>Wat gebeurt er</th></tr>
+  <tr><td><span class="btn">Bon printen (80 mm)</span></td><td>Bon voor de bonprinter. Ook als <b>kopie/herdruk</b> te gebruiken.</td></tr>
+  <tr><td>A4-factuur</td><td>Nette factuur op A4, bijvoorbeeld voor bedrijven</td></tr>
+  <tr><td>Factuur mailen → E-mail versturen</td><td>Mailt de factuur met openstaand bedrag en bankgegevens naar het ingevulde adres</td></tr>
+</table>
+
+<h2 id="rapporten">8. Rapporten (dagrapport)</h2>
+<p>Onder <b>Rapporten</b> ziet u voor vandaag (of een gekozen periode): totaal ontvangen, per betaalwijze, per kassier, gefactureerd per soort (Keuring / Verzekering / Overig), het totaal openstaand, en een lijst van alle betalingen. Met <span class="btn">Dagrapport printen (80 mm)</span> print u dit op de bonprinter.</p>
+
+<h2 id="beheer">9. Beheerpaneel (alleen beheerder)</h2>
+<p>Menu <b>Beheer</b> geeft in één scherm de belangrijkste cijfers. Standaard voor <b>deze maand</b>; met <i>Periode van / tot en met</i> kiest u een andere periode (of klik <b>Vandaag</b>).</p>
+<img class="shot" src="img/10-beheer.jpg" alt="Beheerpaneel"><div class="cap">Beheerpaneel: gefactureerd, totaal betaald, nog open van de periode, totaal openstaand en te laat</div>
+<table>
+  <tr><th>Blok</th><th>Betekenis</th></tr>
+  <tr><td>Gefactureerd</td><td>Totaal van alle (niet-geannuleerde) facturen met een datum in de periode</td></tr>
+  <tr><td><b>Totaal betaald / ontvangen</b></td><td>Alle betalingen die in de periode zijn ontvangen (ook voor oudere facturen)</td></tr>
+  <tr><td>Nog open van deze periode</td><td>Wat van de facturen uit deze periode nog niet betaald is</td></tr>
+  <tr><td><b>Totaal openstaand</b></td><td>Alles wat klanten nu nog moeten betalen, ongeacht de datum</td></tr>
+  <tr><td>Waarvan te laat</td><td>Openstaand waarvan de vervaldatum voorbij is – deze klanten bellen of mailen</td></tr>
+  <tr><td>Dagen zonder kasafsluiting</td><td>Rode melding met dagen waarop wel betalingen waren maar nog geen kasafsluiting is gedaan</td></tr>
+</table>
+<img class="shot" src="img/11-beheer-onder.jpg" alt="Beheerpaneel onderkant"><div class="cap">Verder: per soort, per betaalwijze, per kassier, laatste kasafsluitingen, klanten met hoogste openstaand bedrag en een overzicht per maand</div>
+
+<h2 id="kas">10. Kasafsluiting – einde van de dag (alleen beheerder)</h2>
+<p>Met de kasafsluiting controleert de beheerder aan het eind van de dag:</p>
+<ol>
+  <li><b>Klopt het geld?</b> – is het getelde geld in de kassalade, het PIN-totaal en de bankoverschrijvingen gelijk aan wat het systeem zegt? Zo niet: <b>tekort</b> of <b>overschot</b>.</li>
+  <li><b>Klopt het met keuring en verzekeraar?</b> – zijn het aantal en het bedrag van de keuringen (volgens het keuringssysteem) en van de verzekeringen (volgens de verzekeringsmaatschappij) gelijk aan wat de kassa's hebben gefactureerd?</li>
+</ol>
+<div class="ex"><b class="t">Situatie (einde van de dag)</b>
+Het systeem zegt: <b>Contant SRD 2.800</b> (3 betalingen) en <b>PIN SRD 2.500</b> (1 betaling).<br>
+De kassalade begon vanochtend met <b>SRD 500 wisselgeld</b>. Bij het tellen zit er <b>SRD 3.250</b> in de lade. De PIN-terminal geeft bij de dagafsluiting <b>SRD 2.500</b>.<br>
+Het keuringssysteem meldt <b>3 keuringen, SRD 2.150</b>. De verzekeringsmaatschappij meldt <b>4 polissen, SRD 14.300</b>.</div>
+<ol>
+  <li>Klik in het menu op <b>Kasafsluiting</b>. Datum staat op vandaag, valuta SRD, kassier "Alle kassiers samen". (U kunt ook per kassier afsluiten: kies de kassier en klik <b>Laden</b>.)</li>
+  <li><b>1. Geld tellen</b>:
+    <ul>
+      <li><i>Beginsaldo kas / wisselgeld</i>: <code>500</code></li>
+      <li>Contant (geteld in de lade, <b>inclusief</b> het beginsaldo): <code>3.250</code></li>
+      <li>PIN (totaal van de PIN-terminal): <code>2.500</code></li>
+    </ul>
+    Het systeem rekent direct: contant ontvangen = 3.250 − 500 = 2.750; het systeem verwacht 2.800 → <b>Tekort SRD 50,00</b>. PIN → <b>Klopt</b>.
+    <img class="shot" src="img/12-kasafsluiting-geld.jpg" alt="Kasafsluiting geld"><div class="cap">Geld tellen: tekort van SRD 50 in de contante kas, PIN klopt</div></li>
+  <li><b>2. Controle met keuring en verzekeraar</b>:
+    <ul>
+      <li>Keuring: aantal gemeld <code>3</code>, bedrag gemeld <code>2.150</code> → <b>Klopt</b></li>
+      <li>Verzekering: aantal gemeld <code>4</code>, bedrag gemeld <code>14.300</code> → systeem heeft 3 / 11.800 → <b>Verschil: aantal +1, bedrag +SRD 2.500</b></li>
+    </ul>
+    <img class="shot" src="img/13-kasafsluiting-controle.jpg" alt="Controle keuring en verzekeraar"><div class="cap">De verzekeraar meldt één polis (SRD 2.500) meer dan er in de kassa is gefactureerd</div>
+    <b>Wat betekent dit?</b> Er is bij de verzekeraar een polis van SRD 2.500 aangemaakt die <b>niet in de kassa is gefactureerd</b>. Zoek uit welke klant dat is en of het geld is ontvangen. Andersom (systeem hoger dan gemeld) betekent: er is iets in de kassa gefactureerd wat niet in het keurings- of verzekeringssysteem staat.</li>
+  <li>Schrijf bij <i>Opmerkingen</i> wat er is gevonden of wie er heeft geteld, en klik <span class="btn">Kasafsluiting opslaan</span>.</li>
+  <li>Klik <b>Printen (80 mm)</b> voor een kasafsluitingsbon met ruimte voor de handtekening van kassier en beheerder.</li>
+</ol>
+<table>
+  <tr><th>Uitkomst</th><th>Betekenis</th></tr>
+  <tr><td><span style="color:#1a7f37;font-weight:700">Klopt</span></td><td>Werkelijk = systeem</td></tr>
+  <tr><td><span style="color:#c62828;font-weight:700">Tekort</span></td><td>Er is minder geld dan het systeem verwacht (geld kwijt, te veel wisselgeld gegeven, of een betaling verkeerd geregistreerd)</td></tr>
+  <tr><td><span style="color:#b35900;font-weight:700">Over</span></td><td>Er is meer geld dan verwacht (betaling niet geregistreerd, verkeerde betaalwijze gekozen)</td></tr>
+</table>
+<p>Alle kasafsluitingen staan onder <b>Kasafsluiting → Alle kasafsluitingen</b>, met het totaal verschil per maand:</p>
+<img class="shot" src="img/14-kasafsluitingen.jpg" alt="Kasafsluitingen"><div class="cap">Overzicht van kasafsluitingen met verschil per dag en per maand</div>
+<div class="tip"><b>Tips:</b> een kasafsluiting kan later worden aangepast: open dezelfde datum en sla opnieuw op. Wordt er ná de afsluiting nog een betaling gewijzigd, dan meldt het systeem dat bij het openen van die kasafsluiting. Een verkeerde betaalwijze (bijv. contant in plaats van PIN) geeft bij beide een verschil dat precies tegen elkaar wegvalt – controleer dat eerst.</div>
+
+<h2 id="admin">11. Overige beheerderstaken</h2>
+<h3>Prijzen aanpassen</h3>
+<p><b>Diensten &amp; prijzen</b>: pas naam, soort of prijs aan en klik <b>Opslaan</b> op die regel. Zet <i>Actief</i> uit om een dienst te verbergen. Onderaan voegt u een nieuwe dienst toe (bijv. "Keuring vrachtwagen", soort Keuring).</p>
+<h3>Gebruikers</h3>
+<p><b>Gebruikers</b>: nieuwe kassier toevoegen, wachtwoord resetten, iemand blokkeren (bij vertrek) of beheerder maken. Onderaan staat het <b>activiteitenlog</b>: wie heeft wanneer wat gedaan (facturen, betalingen, verwijderingen, kasafsluitingen).</p>
+<table>
+  <tr><th>Kassier mag</th><th>Alleen beheerder mag</th></tr>
+  <tr><td>Facturen maken, betalingen ontvangen, printen, mailen, klanten en voertuigen beheren, rapporten bekijken</td><td>Beheerpaneel, kasafsluiting, prijzen, instellingen, gebruikers, betaling verwijderen, factuur annuleren, back-up downloaden</td></tr>
+</table>
+<h3>Een fout herstellen</h3>
+<ul>
+  <li><b>Verkeerde betaling</b> (verkeerd bedrag of betaalwijze): open de factuur → bij de betaling <b>Verwijderen</b> → reden invullen. Registreer daarna de juiste betaling.</li>
+  <li><b>Verkeerde factuur</b>: verwijder eerst eventuele betalingen, daarna <b>Factuur annuleren</b> met een reden. Maak een nieuwe, juiste factuur. Geannuleerde facturen blijven zichtbaar (tabblad Geannuleerd) maar tellen nergens meer mee.</li>
+</ul>
+<h3>Back-up</h3>
+<p><b>Instellingen → Back-up van database downloaden</b>. Bewaar back-ups ook buiten de computer (USB/cloud). Zie de Installatiehandleiding.</p>
+
+<h2 id="vragen">12. Veelgestelde vragen</h2>
+<table>
+  <tr><th>Vraag</th><th>Antwoord</th></tr>
+  <tr><td>De bon komt niet uit de printer.</td><td>Klik op de factuur op <b>Bon printen (80 mm)</b>. Kies in het printvenster de bonprinter. Sta pop-ups toe voor het systeem.</td></tr>
+  <tr><td>Ik heb de klant per ongeluk dubbel aangemaakt.</td><td>Geen probleem voor de administratie. Zoek de volgende keer op telefoon of kenteken om de bestaande klant te kiezen.</td></tr>
+  <tr><td>Kan een factuur in USD of EUR?</td><td>Ja, kies de valuta bij <i>3. Diensten</i>. Totalen en kasafsluitingen worden per valuta apart bijgehouden.</td></tr>
+  <tr><td>Wat betekent "Te laat"?</td><td>De vervaldatum is voorbij en de factuur is nog niet volledig betaald.</td></tr>
+  <tr><td>"Het formulier is verlopen"</td><td>Druk op <kbd>F5</kbd> en probeer opnieuw.</td></tr>
+  <tr><td>Het systeem reageert niet op de kassa.</td><td>Controleer of de server-computer aan staat en het zwarte venster open is. Zie de Installatiehandleiding, hoofdstuk Problemen oplossen.</td></tr>
+</table>
+
+<div class="foot">Kassa- en factuursysteem · Gebruikershandleiding · De voorbeelden gebruiken verzonnen namen en bedragen.</div>
+</body>
+</html>

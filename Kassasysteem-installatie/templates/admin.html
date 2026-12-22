@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Beheer · {{ S.company_name }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Beheerpaneel</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('closing') }}">Kasafsluiting vandaag</a>
+    <a class="btn secondary" href="{{ url_for('closings') }}">Alle kasafsluitingen</a>
+  </div>
+</div>
+<form class="card inline" method="get">
+  <div><label>Periode van</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div><label>Tot en met</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button>Tonen</button>
+  <a class="btn secondary" href="{{ url_for('admin_panel') }}">Deze maand</a>
+  <a class="btn secondary" href="{{ url_for('admin_panel', **{'from': today, 'to': today}) }}">Vandaag</a>
+</form>
+
+{% for s in summary %}
+<div class="grid g3 kpis">
+  <div class="card kpi">
+    <div class="kpi-label">Gefactureerd ({{ d_from|datefmt }} – {{ d_to|datefmt }})</div>
+    <div class="stat">{{ money(s.invoiced.total, s.currency) }}</div>
+    <div class="muted">{{ s.invoiced.n }} factuur/facturen</div>
+  </div>
+  <div class="card kpi kpi-ok">
+    <div class="kpi-label">Totaal betaald / ontvangen in periode</div>
+    <div class="stat">{{ money(s.received.total, s.currency) }}</div>
+    <div class="muted">{{ s.received.n }} betaling(en)</div>
+  </div>
+  <div class="card kpi kpi-open">
+    <div class="kpi-label">Nog open van deze periode</div>
+    <div class="stat">{{ money(s.period_open.total, s.currency) }}</div>
+    <div class="muted">{{ s.period_open.n }} factuur/facturen</div>
+  </div>
+  <div class="card kpi kpi-open">
+    <div class="kpi-label">Totaal openstaand (alle datums)</div>
+    <div class="stat">{{ money(s.open_now.total, s.currency) }}</div>
+    <div class="muted">{{ s.open_now.n }} factuur/facturen · <a href="{{ url_for('invoices', status='open') }}">bekijken</a></div>
+  </div>
+  <div class="card kpi kpi-bad">
+    <div class="kpi-label">Waarvan te laat (vervaldatum voorbij)</div>
+    <div class="stat">{{ money(s.overdue.total, s.currency) }}</div>
+    <div class="muted">{{ s.overdue.n }} factuur/facturen · <a href="{{ url_for('invoices', status='overdue') }}">bekijken</a></div>
+  </div>
+</div>
+{% endfor %}
+
+{% if missing %}
+<div class="flash error">
+  <b>Dagen zonder kasafsluiting:</b>
+  {% for m in missing %}<a href="{{ url_for('closing', date=m.date, currency=m.currency) }}">{{ m.date|datefmt }} ({{ m.currency }})</a>{{ ', ' if not loop.last }}{% endfor %}
+</div>
+{% endif %}
+
+<div class="grid g3">
+  <div class="card">
+    <h2>Gefactureerd per soort</h2>
+    <table>{% for r in by_category %}<tr><td>{{ r.category }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Ontvangen per betaalwijze</h2>
+    <table>{% for r in by_method %}<tr><td>{{ r.method }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Ontvangen per kassier</h2>
+    <table>{% for r in by_user %}<tr><td>{{ r.who }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Laatste kasafsluitingen</h2>
+    <table>
+      <thead><tr><th>Datum</th><th>Kassier</th><th>Geld</th><th></th></tr></thead>
+      {% for c in closings %}
+      <tr><td>{{ c.date|datefmt }} {{ c.currency }}</td><td>{{ (c.cashier or c.cashier_user) if c.user_id else 'Alle' }}</td>
+        <td>{{ c.total_diff_cents|diff(c.currency) }}</td>
+        <td class="right"><a href="{{ url_for('closing', date=c.date, currency=c.currency, user=c.user_id) }}">open</a></td></tr>
+      {% else %}<tr><td colspan="4" class="muted">Nog geen kasafsluitingen.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Klanten met hoogste openstaand bedrag</h2>
+    <table>
+      {% for r in top_open %}
+      <tr><td><a href="{{ url_for('client_view', cid=r.client_id) }}">{{ r.client_name }}</a></td><td class="muted">{{ r.n }} fact.</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>
+      {% else %}<tr><td class="muted">Geen openstaande facturen.</td></tr>{% endfor %}
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Per maand (laatste 12 maanden)</h2>
+  <table>
+    <thead><tr><th>Maand</th><th>Valuta</th><th class="num">Gefactureerd</th><th class="num">Ontvangen</th></tr></thead>
+    {% for m in monthly %}
+    <tr><td>{{ m.month[5:] }}-{{ m.month[:4] }}</td><td>{{ m.currency }}</td><td class="num">{{ money(m.invoiced) }}</td><td class="num">{{ money(m.received) }}</td></tr>
+    {% else %}<tr><td colspan="4" class="muted">Nog geen gegevens.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

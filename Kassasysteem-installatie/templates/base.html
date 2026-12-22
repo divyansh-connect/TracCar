@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ S.company_name }}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=css_version) }}">
+</head>
+<body>
+{% if current_user %}
+<header class="topbar">
+  <div class="brand">{{ S.company_name }}</div>
+  <nav>
+    <a href="{{ url_for('invoice_new') }}" class="btn-new">+ Nieuwe factuur</a>
+    <a href="{{ url_for('dashboard') }}">Overzicht</a>
+    <a href="{{ url_for('invoices') }}">Facturen</a>
+    <a href="{{ url_for('invoices', status='open') }}">Openstaand</a>
+    <a href="{{ url_for('clients') }}">Klanten</a>
+    <a href="{{ url_for('reports') }}">Rapporten</a>
+    {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('admin_panel') }}">Beheer</a>
+    <a href="{{ url_for('closing') }}">Kasafsluiting</a>
+    <a href="{{ url_for('services') }}">Diensten &amp; prijzen</a>
+    <a href="{{ url_for('settings_page') }}">Instellingen</a>
+    <a href="{{ url_for('users') }}">Gebruikers</a>
+    {% endif %}
+  </nav>
+  <div class="user"><a href="{{ url_for('docs') }}" target="_blank">Help</a> · <a href="{{ url_for('account') }}">{{ current_user.full_name or current_user.username }}</a> · <a href="{{ url_for('logout') }}">Uitloggen</a></div>
+</header>
+{% endif %}
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="flash {{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

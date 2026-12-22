@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Kasafsluitingen · {{ S.company_name }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Kasafsluitingen</h1>
+  <a class="btn" href="{{ url_for('closing') }}">+ Kasafsluiting vandaag</a>
+</div>
+<form class="card inline" method="get">
+  <div><label>Maand</label><input type="month" name="month" value="{{ month }}"></div>
+  <button>Tonen</button>
+</form>
+<div class="card">
+  <table>
+    <thead><tr><th>Datum</th><th>Kassier</th><th class="num">Volgens systeem</th><th class="num">Geteld (zonder beginsaldo)</th><th>Geld</th><th>Afgesloten door</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.date|datefmt }} {{ r.currency }}</td>
+        <td>{{ (r.cashier or r.cashier_user) if r.user_id else 'Alle kassiers' }}</td>
+        <td class="num">{{ money(r.expected) }}</td>
+        <td class="num">{{ money((r.counted or 0) - r.opening_float_cents) }}</td>
+        <td>{{ r.total_diff_cents|diff(r.currency) }}</td>
+        <td>{{ r.closer or r.closer_user or '' }}<div class="muted small-text">{{ r.updated_at }}</div></td>
+        <td class="right nowrap"><a href="{{ url_for('closing', date=r.date, currency=r.currency, user=r.user_id) }}">open</a> · <a target="_blank" href="{{ url_for('closing_print', cid=r.id) }}">print</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">Geen kasafsluitingen in deze maand.</td></tr>
+    {% endfor %}
+    </tbody>
+    {% if totals %}
+    <tfoot>{% for cur, t in totals.items() %}<tr><td colspan="4">Totaal verschil deze maand ({{ cur }})</td><td colspan="3">{{ t|diff(cur) }}</td></tr>{% endfor %}</tfoot>
+    {% endif %}
+  </table>
+</div>
+{% endblock %}

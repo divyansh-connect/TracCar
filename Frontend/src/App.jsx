@@ -905,7 +905,7 @@ export default function App() {
 
           <Route path="/maintenance" element={<Maintenance key={`maintenance-${user?.id}`} />} />
 
-          <Route path="/fuel" element={<FuelManagement key={`fuel-${user?.id}`} />} />
+          <Route path="/fuel" element={<FuelManagement key={`fuel-${user?.id}`} user={user} />} />
 
           <Route path="/insurance" element={
             <Insurance

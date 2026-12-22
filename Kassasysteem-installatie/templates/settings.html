@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <h1>Instellingen</h1>
+  <a class="btn secondary" href="{{ url_for('backup') }}">⬇ Back-up van database downloaden</a>
+</div>
+<form method="post">{{ csrf() }}
+<div class="card">
+  <h2>Bedrijf (komt op bonnen en facturen)</h2>
+  <div class="fields">
+    <div><label>Bedrijfsnaam</label><input name="company_name" value="{{ S.company_name }}"></div>
+    <div><label>Adres</label><input name="company_address" value="{{ S.company_address }}"></div>
+    <div><label>Telefoon</label><input name="company_phone" value="{{ S.company_phone }}"></div>
+  </div>
+  <div class="fields">
+    <div><label>E-mail</label><input name="company_email" value="{{ S.company_email }}"></div>
+    <div><label>KKF- / belastingnummer</label><input name="company_reg" value="{{ S.company_reg }}" placeholder="KKF 12345"></div>
+  </div>
+  <div class="field"><label>Bank- / betaalgegevens (komen op openstaande facturen)</label><textarea name="bank_details" placeholder="Bank: ...&#10;Rekeningnr.: ...&#10;T.n.v.: ...">{{ S.bank_details }}</textarea></div>
+  <div class="field"><label>Tekst onderaan de bon</label><input name="receipt_footer" value="{{ S.receipt_footer }}"></div>
+</div>
+
+<div class="card">
+  <h2>Facturen &amp; betalingen</h2>
+  <div class="fields">
+    <div><label>Voorvoegsel factuurnummer</label><input name="invoice_prefix" value="{{ S.invoice_prefix }}"></div>
+    <div><label>Valuta's (gescheiden door komma's)</label><input name="currencies" value="{{ S.currencies }}"></div>
+    <div><label>Standaardvaluta</label><input name="default_currency" value="{{ S.default_currency }}"></div>
+  </div>
+  <div class="fields">
+    <div><label>Betaalwijzen (gescheiden door komma's)</label><input name="payment_methods" value="{{ S.payment_methods }}"></div>
+    <div><label>Betaaltermijn bij later betalen (dagen)</label><input type="number" name="payment_terms_days" value="{{ S.payment_terms_days }}"></div>
+    <div><label>Betaalwijze die kasgeld is (voor kasafsluiting)</label><input name="cash_method" value="{{ S.cash_method }}"></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>E-mail (SMTP)</h2>
+  <p class="muted small-text">Gmail: host smtp.gmail.com, poort 587, STARTTLS, uw Gmail-adres als gebruikersnaam en een "App-wachtwoord" (Google-account → Beveiliging → App-wachtwoorden). Outlook/Office 365: smtp.office365.com, poort 587, STARTTLS.</p>
+  <div class="fields">
+    <div><label>SMTP-server</label><input name="smtp_host" value="{{ S.smtp_host }}" placeholder="smtp.gmail.com"></div>
+    <div><label>Poort</label><input name="smtp_port" value="{{ S.smtp_port }}"></div>
+    <div><label>Beveiliging</label><select name="smtp_security">{% for v in ['starttls','ssl','none'] %}<option {{ 'selected' if S.smtp_security == v }}>{{ v }}</option>{% endfor %}</select></div>
+  </div>
+  <div class="fields">
+    <div><label>Gebruikersnaam</label><input name="smtp_user" value="{{ S.smtp_user }}" autocomplete="off"></div>
+    <div><label>Wachtwoord {% if S.smtp_password %}(opgeslagen – leeg laten om te behouden){% endif %}</label><input type="password" name="smtp_password" autocomplete="new-password"></div>
+    <div><label>Afzender</label><input name="smtp_from" value="{{ S.smtp_from }}" placeholder="Bedrijf &lt;facturen@bedrijf.sr&gt;"></div>
+  </div>
+  <div class="field"><label>Onderwerp e-mail — u kunt gebruiken: {number} {company} {client} {total} {balance} {due_date}</label><input name="email_subject" value="{{ S.email_subject }}"></div>
+  <div class="field"><label>Tekst e-mail</label><textarea name="email_message" rows="6">{{ S.email_message }}</textarea></div>
+</div>
+<button class="big">Instellingen opslaan</button>
+</form>
+
+<div class="card" style="margin-top:18px">
+  <h2>Test-e-mail</h2>
+  <form method="post" action="{{ url_for('settings_test_email') }}" class="inline">{{ csrf() }}
+    <div style="flex:1"><label>Test versturen naar</label><input type="email" name="to" required></div>
+    <button class="secondary">Test versturen</button>
+  </form>
+</div>
+{% endblock %}

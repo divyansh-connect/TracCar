@@ -158,3 +158,33 @@ model Reminder {
   @@index([deviceId])
   @@map("reminders")
 }
+
+model FuelTank {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @default(1) @map("user_id")
+  name          String   @db.VarChar(100)
+  fuelType      String   @default("Diesel") @map("fuel_type") @db.VarChar(50)
+  capacityL     Float    @default(1000) @map("capacity_l")
+  currentLevelL Float    @default(0) @map("current_level_l")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@map("fuel_tanks")
+}
+
+model FuelTankEntry {
+  id        Int      @id @default(autoincrement())
+  tankId    Int      @map("tank_id")
+  userId    Int      @default(1) @map("user_id")
+  type      String   @default("delivery") @db.VarChar(30)
+  date      String   @db.VarChar(30)
+  liters    Float
+  cost      Float?
+  note      String?  @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([tankId])
+  @@index([userId])
+  @@map("fuel_tank_entries")
+}

@@ -7,6 +7,7 @@ import maintenanceLogRoutes from './maintenanceLog.routes.js';
 import fuelLogRoutes from './fuelLog.routes.js';
 import plannerRoutes from './planner.routes.js';
 import reminderRoutes from './reminder.routes.js';
+import fuelTankRoutes from './fuelTank.routes.js';
 
 const router = Router();
 
@@ -42,5 +43,8 @@ router.use('/planner', plannerRoutes);
 
 // Compliance reminders endpoints: /api/reminders
 router.use('/reminders', reminderRoutes);
+
+// Bulk fuel tanks & deliveries endpoints: /api/fuel-tanks
+router.use('/fuel-tanks', fuelTankRoutes);
 
 export default router;

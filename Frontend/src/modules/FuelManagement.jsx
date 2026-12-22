@@ -20,6 +20,7 @@ import Badge from '../components/ui/Badge';
 import Modal from '../components/ui/Modal';
 import Input from '../components/ui/Input';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import BulkFuelTanks from './BulkFuelTanks';
 import {
   traccarGetPositions,
   traccarGetEvents,
@@ -36,8 +37,8 @@ import {
   deleteFuelRefillLogApi
 } from '../api/fuelLogs.api';
 
-export default function FuelManagement() {
-  const [activeTab, setActiveTab] = useState('live'); // 'live' | 'alerts' | 'summary' | 'logs'
+export default function FuelManagement({ user }) {
+  const [activeTab, setActiveTab] = useState('live'); // 'live' | 'alerts' | 'summary' | 'logs' | 'tanks'
   const [selectedDeviceId, setSelectedDeviceId] = useState('all');
 
   // Traccar Live / Alerts / Summary State
@@ -410,7 +411,8 @@ export default function FuelManagement() {
             { id: 'live', label: 'Live Fuel Level' },
             { id: 'alerts', label: 'Theft & Refill Alerts' },
             { id: 'summary', label: 'Monthly Summary' },
-            { id: 'logs', label: 'Refueling Logs' }
+            { id: 'logs', label: 'Refueling Logs' },
+            { id: 'tanks', label: 'Bulk Fuel Tanks' }
           ].map(tab => (
             <button
               key={tab.id}
@@ -711,6 +713,9 @@ export default function FuelManagement() {
           </div>
         </div>
       )}
+
+      {/* TAB 5: BULK FUEL TANKS (Backend DB /api/fuel-tanks) */}
+      {activeTab === 'tanks' && <BulkFuelTanks user={user} />}
 
       {/* Log Refueling Ticket Modal */}
       <Modal

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <h1>{{ c.name }}</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('invoice_new', client_id=c.id) }}">+ Nieuwe factuur</a>
+    <a class="btn secondary" href="{{ url_for('client_edit', cid=c.id) }}">Klant wijzigen</a>
+  </div>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <dl class="kv">
+      <dt>Telefoon</dt><dd>{{ c.phone or '-' }}</dd>
+      <dt>E-mail</dt><dd>{{ c.email or '-' }}</dd>
+      <dt>Adres</dt><dd>{{ c.address or '-' }}</dd>
+      <dt>ID-nummer</dt><dd>{{ c.id_number or '-' }}</dd>
+      {% if c.notes %}<dt>Opmerkingen</dt><dd>{{ c.notes }}</dd>{% endif %}
+      <dt>Openstaand</dt><dd>{% for cur, amt in open_tot.items() %}<b>{{ money(amt, cur) }}</b><br>{% else %}-{% endfor %}</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Voertuigen</h2>
+    <table>
+      {% for v in vehicles %}
+      <tr><td><b>{{ v.plate }}</b></td><td>{{ v.make or '' }} {{ v.model or '' }} {{ v.year or '' }}</td><td class="muted small-text">{{ v.chassis or '' }}</td><td class="right"><a href="{{ url_for('vehicle_edit', vid=v.id) }}">wijzigen</a></td></tr>
+      {% else %}<tr><td class="muted">Nog geen voertuigen.</td></tr>{% endfor %}
+    </table>
+    <details style="margin-top:10px"><summary>+ Voertuig toevoegen</summary>
+      <form method="post" action="{{ url_for('vehicle_add', cid=c.id) }}" style="margin-top:10px">{{ csrf() }}
+        <div class="fields">
+          <div><label>Kenteken *</label><input name="plate" required></div>
+          <div><label>Merk</label><input name="make"></div>
+          <div><label>Model</label><input name="model"></div>
+        </div>
+        <div class="fields">
+          <div><label>Bouwjaar</label><input name="year"></div>
+          <div><label>Chassisnummer</label><input name="chassis"></div>
+        </div>
+        <button>Voertuig toevoegen</button>
+      </form>
+    </details>
+  </div>
+</div>
+<div class="card">
+  <h2>Facturen</h2>
+  {% with rows = invoices %}{% include "_invoice_table.html" %}{% endwith %}
+</div>
+{% endblock %}

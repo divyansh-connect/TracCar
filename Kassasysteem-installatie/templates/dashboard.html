@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <h1>Overzicht · {{ today|datefmt }}</h1>
+  <a class="btn big" href="{{ url_for('invoice_new') }}">+ Nieuwe factuur / betaling</a>
+</div>
+
+<div class="grid g3">
+  <div class="card">
+    <h2>Vandaag ontvangen</h2>
+    {% for r in received_tot %}<div class="stat">{{ money(r.total, r.currency) }}</div>{% else %}<div class="stat muted">0,00</div>{% endfor %}
+    {% if received %}
+    <table class="small-text" style="margin-top:8px">
+      {% for r in received %}<tr><td>{{ r.method }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% endfor %}
+    </table>
+    {% endif %}
+    <p><a href="{{ url_for('reports') }}">Dagrapport →</a>{% if current_user.role == 'admin' %} · <a href="{{ url_for('closing') }}">Kasafsluiting →</a>{% endif %}</p>
+  </div>
+  <div class="card">
+    <h2>Openstaand (nog te betalen)</h2>
+    {% for r in outstanding %}<div class="stat">{{ money(r.total, r.currency) }}</div><div class="muted">{{ r.n }} factuur/facturen</div>{% else %}<div class="stat muted">0,00</div>{% endfor %}
+    <p><a href="{{ url_for('invoices', status='open') }}">Openstaande facturen bekijken →</a></p>
+  </div>
+  <div class="card">
+    <h2>Zoeken</h2>
+    <form action="{{ url_for('invoices') }}">
+      <div class="field"><input name="q" placeholder="Factuurnr., klant, telefoon of kenteken" autofocus></div>
+      <button>Zoeken</button>
+    </form>
+  </div>
+</div>
+
+{% if overdue %}
+<div class="card">
+  <h2>Te laat betaald</h2>
+  {% with rows = overdue %}{% include "_invoice_table.html" %}{% endwith %}
+</div>
+{% endif %}
+
+<div class="card">
+  <h2>Laatste facturen</h2>
+  {% with rows = recent %}{% include "_invoice_table.html" %}{% endwith %}
+</div>
+{% endblock %}

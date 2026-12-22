@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <h1>Rapporten</h1>
+  <a class="btn" target="_blank" href="{{ url_for('reports_print', **{'from': d_from, 'to': d_to}) }}">🖨 Dagrapport printen (80 mm)</a>
+</div>
+<form class="card inline" method="get">
+  <div><label>Van</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div><label>Tot en met</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button>Tonen</button>
+  <a class="btn secondary" href="{{ url_for('reports') }}">Vandaag</a>
+</form>
+
+<div class="grid g3">
+  <div class="card">
+    <h2>Ontvangen</h2>
+    {% for r in by_currency %}<div class="stat">{{ money(r.total, r.currency) }}</div><div class="muted">{{ r.n }} betaling(en)</div>{% else %}<div class="muted">Niets ontvangen.</div>{% endfor %}
+  </div>
+  <div class="card">
+    <h2>Per betaalwijze</h2>
+    <table>{% for r in by_method %}<tr><td>{{ r.method }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Per kassier</h2>
+    <table>{% for r in by_user %}<tr><td>{{ r.who }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Gefactureerd per soort</h2>
+    <table>{% for r in by_category %}<tr><td>{{ r.category }} ({{ r.n }})</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Nu openstaand (alle datums)</h2>
+    <table>{% for r in outstanding %}<tr><td>{{ r.n }} factuur/facturen</td><td class="num">{{ money(r.total, r.currency) }}</td></tr>{% else %}<tr><td class="muted">-</td></tr>{% endfor %}</table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Betalingen {{ d_from|datefmt }}{% if d_to != d_from %} – {{ d_to|datefmt }}{% endif %}</h2>
+  <table>
+    <thead><tr><th>Datum</th><th>Factuur</th><th>Klant</th><th>Kenteken</th><th>Wijze</th><th>Door</th><th class="num">Bedrag</th></tr></thead>
+    <tbody>
+    {% for p in payments %}
+      <tr><td>{{ p.date|datefmt }}</td><td><a href="{{ url_for('invoice_view', inv_id=p.invoice_id) }}">{{ p.number }}</a></td><td>{{ p.client_name }}</td><td>{{ p.plate or '' }}</td><td>{{ p.method }}{% if p.reference %} <span class="muted small-text">{{ p.reference }}</span>{% endif %}</td><td>{{ p.user_name or p.username or '' }}</td><td class="num">{{ money(p.amount_cents, p.currency) }}</td></tr>
+    {% else %}
+      <tr><td colspan="7" class="muted">Geen betalingen in deze periode.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

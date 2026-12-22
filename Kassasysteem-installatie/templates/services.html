@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Diensten &amp; prijzen</h1>
+<p class="muted">Deze diensten staan in de lijst "Dienst toevoegen" bij een nieuwe factuur. De prijs kan per factuur nog worden aangepast. Laat de prijs op 0 staan als die steeds anders is (bijvoorbeeld verzekeringspremies).</p>
+<div class="card">
+  <table>
+    <thead><tr><th>Soort</th><th>Naam</th><th style="width:160px">Prijs</th><th>Actief</th><th></th></tr></thead>
+    <tbody>
+    {% for s in services %}
+    {% set fid = 'svc' ~ s.id %}
+    <tr>
+      <td><select name="category" form="{{ fid }}">{% for c in CATEGORIES %}<option {{ 'selected' if c == s.category }}>{{ c }}</option>{% endfor %}</select></td>
+      <td><input name="name" value="{{ s.name }}" form="{{ fid }}"></td>
+      <td><input name="price" value="{{ money_input(s.price_cents) }}" form="{{ fid }}"></td>
+      <td><input type="checkbox" name="active" value="1" {{ 'checked' if s.active }} form="{{ fid }}"></td>
+      <td><button class="small" form="{{ fid }}">Opslaan</button></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% for s in services %}<form method="post" id="svc{{ s.id }}">{{ csrf() }}<input type="hidden" name="id" value="{{ s.id }}"></form>{% endfor %}
+</div>
+<div class="card">
+  <h2>Dienst toevoegen</h2>
+  <form method="post" class="inline">{{ csrf() }}
+    <div><label>Soort</label><select name="category">{% for c in CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select></div>
+    <div style="flex:1;min-width:240px"><label>Naam</label><input name="name" required placeholder="bijv. Keuring vrachtwagen"></div>
+    <div><label>Prijs</label><input name="price" placeholder="0,00"></div>
+    <button>Toevoegen</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="head-row">
+  <h1>Facturen</h1>
+  <a class="btn" href="{{ url_for('invoice_new') }}">+ Nieuwe factuur</a>
+</div>
+<div class="tabs">
+  {% for key, label in [('all','Alle'),('open','Openstaand'),('overdue','Te laat'),('paid','Betaald'),('void','Geannuleerd')] %}
+  <a class="{{ 'active' if status == key }}" href="{{ url_for('invoices', status=key, q=search, **{'from': d_from, 'to': d_to}) }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<form class="card inline" method="get">
+  <input type="hidden" name="status" value="{{ status }}">
+  <div style="flex:1;min-width:220px"><label>Zoeken</label><input name="q" value="{{ search }}" placeholder="Factuurnr., klant, telefoon, kenteken, referentie"></div>
+  <div><label>Van</label><input type="date" name="from" value="{{ d_from }}"></div>
+  <div><label>Tot en met</label><input type="date" name="to" value="{{ d_to }}"></div>
+  <button>Filteren</button>
+  <a class="btn secondary" href="{{ url_for('invoices', status=status) }}">Wissen</a>
+</form>
+<div class="card">
+  {% with rows = invoices %}{% include "_invoice_table.html" %}{% endwith %}
+  {% if totals %}
+  <table style="margin-top:12px;max-width:520px;margin-left:auto">
+    <tr><th></th><th class="num">Totaal</th><th class="num">Betaald</th><th class="num">Open</th></tr>
+    {% for cur, t in totals.items() %}
+    <tr><td>{{ cur }}</td><td class="num">{{ money(t[0]) }}</td><td class="num">{{ money(t[1]) }}</td><td class="num">{{ money(t[2]) }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

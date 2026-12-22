@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}{{ inv.number }} · {{ S.company_name }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Factuur {{ inv.number }} {{ inv.pstatus|badge }}</h1>
+  <div class="actions">
+    <a class="btn" href="{{ url_for('invoice_receipt', inv_id=inv.id, autoprint=1) }}" target="_blank" id="print_btn">🖨 Bon printen (80 mm)</a>
+    <a class="btn secondary" href="{{ url_for('invoice_print', inv_id=inv.id) }}" target="_blank">A4-factuur</a>
+    <a class="btn secondary" href="{{ url_for('invoice_new', client_id=inv.client_id) }}">Nieuwe factuur voor deze klant</a>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Klant &amp; voertuig</h2>
+    <dl class="kv">
+      <dt>Klant</dt><dd><a href="{{ url_for('client_view', cid=inv.client_id) }}">{{ inv.client_name }}</a></dd>
+      {% if inv.client_phone %}<dt>Telefoon</dt><dd>{{ inv.client_phone }}</dd>{% endif %}
+      {% if inv.client_email %}<dt>E-mail</dt><dd>{{ inv.client_email }}</dd>{% endif %}
+      {% if inv.plate %}<dt>Voertuig</dt><dd><b>{{ inv.plate }}</b> {{ inv.make or '' }} {{ inv.model or '' }} {{ inv.vyear or '' }}</dd>{% endif %}
+      {% if inv.chassis %}<dt>Chassisnr.</dt><dd>{{ inv.chassis }}</dd>{% endif %}
+      {% if inv.reference %}<dt>Referentie</dt><dd>{{ inv.reference }}</dd>{% endif %}
+    </dl>
+  </div>
+  <div class="card">
+    <h2>Factuur</h2>
+    <dl class="kv">
+      <dt>Datum</dt><dd>{{ inv.date|datefmt }}</dd>
+      {% if inv.due_date and inv.pstatus != 'paid' %}<dt>Vervaldatum</dt><dd>{{ inv.due_date|datefmt }}</dd>{% endif %}
+      <dt>Totaal</dt><dd><b>{{ money(inv.total_cents, inv.currency) }}</b></dd>
+      <dt>Betaald</dt><dd>{{ money(inv.paid_cents, inv.currency) }}</dd>
+      <dt>Openstaand</dt><dd><b>{{ money(inv.balance_cents, inv.currency) }}</b></dd>
+      <dt>Gemaakt door</dt><dd>{{ inv.created_by_name or inv.created_by_user or '' }} · {{ inv.created_at }}</dd>
+      {% if inv.emailed_at %}<dt>Gemaild</dt><dd>{{ inv.emailed_at }}</dd>{% endif %}
+      {% if inv.status == 'void' %}<dt>Reden annulering</dt><dd>{{ inv.void_reason }}</dd>{% endif %}
+    </dl>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Diensten</h2>
+  <table>
+    <thead><tr><th>Soort</th><th>Omschrijving</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Bedrag</th></tr></thead>
+    <tbody>
+    {% for it in items %}
+      <tr><td>{{ it.category }}</td><td>{{ it.description }}</td><td class="num">{{ '%g'|format(it.qty) }}</td><td class="num">{{ money(it.unit_cents) }}</td><td class="num">{{ money(it.line_cents) }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="4">Totaal</td><td class="num">{{ money(inv.total_cents, inv.currency) }}</td></tr></tfoot>
+  </table>
+  {% if inv.notes %}<p class="muted">{{ inv.notes }}</p>{% endif %}
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2>Betalingen</h2>
+    <table>
+      <thead><tr><th>Datum</th><th>Wijze</th><th>Referentie</th><th>Door</th><th class="num">Bedrag</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+      <tbody>
+      {% for p in payments %}
+        <tr><td>{{ p.date|datefmt }}</td><td>{{ p.method }}</td><td>{{ p.reference or '' }}</td><td>{{ p.user_name or p.username or '' }}</td><td class="num">{{ money(p.amount_cents, inv.currency) }}</td>
+        {% if current_user.role == 'admin' %}<td>
+          <form method="post" action="{{ url_for('payment_delete', pid=p.id) }}" onsubmit="const r = prompt('Reden voor het verwijderen van deze betaling?'); if (!r) return false; this.reason.value = r;">{{ csrf() }}<input type="hidden" name="reason"><button class="small danger">Verwijderen</button></form>
+        </td>{% endif %}</tr>
+      {% else %}
+        <tr><td colspan="6" class="muted">Nog geen betalingen.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if inv.status != 'void' and inv.balance_cents > 0 %}
+  <div class="card">
+    <h2>Betaling ontvangen</h2>
+    <form method="post" action="{{ url_for('invoice_pay', inv_id=inv.id) }}">{{ csrf() }}
+      <div class="fields">
+        <div><label>Bedrag ({{ inv.currency }})</label><input name="amount" value="{{ money_input(inv.balance_cents) }}" required></div>
+        <div><label>Betaalwijze</label><select name="method">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select></div>
+      </div>
+      <div class="fields">
+        <div><label>Datum</label><input type="date" name="date" value="{{ today }}"></div>
+        <div><label>Referentie</label><input name="reference"></div>
+      </div>
+      <button>Betaling opslaan &amp; bon printen</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if inv.status != 'void' %}
+<div class="grid g2">
+  <div class="card">
+    <h2>Factuur mailen</h2>
+    <form method="post" action="{{ url_for('invoice_email', inv_id=inv.id) }}" class="inline">{{ csrf() }}
+      <div style="flex:1"><label>Versturen naar</label><input type="email" name="to" value="{{ inv.client_email or '' }}" required></div>
+      <button>E-mail versturen</button>
+    </form>
+  </div>
+  {% if current_user.role == 'admin' and inv.paid_cents == 0 %}
+  <div class="card">
+    <h2>Factuur annuleren</h2>
+    <form method="post" action="{{ url_for('invoice_void', inv_id=inv.id) }}" class="inline" onsubmit="return confirm('Factuur {{ inv.number }} annuleren?')">{{ csrf() }}
+      <div style="flex:1"><label>Reden</label><input name="reason" required></div>
+      <button class="danger">Annuleren</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if autoprint %}
+<script>
+  // open de 80 mm bon direct na het opslaan van een betaling
+  window.addEventListener('load', () => {
+    const w = window.open(document.getElementById('print_btn').href, '_blank', 'width=420,height=700');
+    if (!w) alert('Pop-up geblokkeerd: klik op "Bon printen". Sta pop-ups toe voor deze site om automatisch te printen.');
+  });
+  history.replaceState(null, '', location.pathname);
+</script>
+{% endif %}
+{% endblock %}

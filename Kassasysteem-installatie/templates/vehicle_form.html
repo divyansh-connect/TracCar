@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Voertuig wijzigen</h1>
+<form method="post" class="card">{{ csrf() }}
+  <div class="fields">
+    <div><label>Kenteken *</label><input name="plate" value="{{ v.plate }}" required></div>
+    <div><label>Merk</label><input name="make" value="{{ v.make or '' }}"></div>
+    <div><label>Model</label><input name="model" value="{{ v.model or '' }}"></div>
+    <div><label>Bouwjaar</label><input name="year" value="{{ v.year or '' }}"></div>
+    <div><label>Chassisnummer</label><input name="chassis" value="{{ v.chassis or '' }}"></div>
+  </div>
+  <button>Opslaan</button>
+  <a class="btn secondary" href="{{ url_for('client_view', cid=v.client_id) }}">Annuleren</a>
+</form>
+{% endblock %}

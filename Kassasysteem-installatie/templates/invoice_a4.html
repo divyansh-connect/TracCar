@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Factuur {{ inv.number }}</title>
+<style>
+  @page { size: A4; margin: 18mm; }
+  body { font: 14px/1.45 "Segoe UI", Arial, sans-serif; color: #111; max-width: 800px; margin: 20px auto; }
+  .top { display: flex; justify-content: space-between; gap: 20px; }
+  h1 { margin: 0; font-size: 28px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+  th, td { padding: 8px; border-bottom: 1px solid #ddd; text-align: left; }
+  th { background: #f2f4f7; }
+  .num { text-align: right; white-space: nowrap; }
+  .tot td { font-weight: bold; border-top: 2px solid #111; }
+  .box { margin-top: 24px; padding: 12px; border: 1px solid #ccc; border-radius: 6px; white-space: pre-line; }
+  .stamp { display: inline-block; border: 3px solid; padding: 4px 14px; font-size: 20px; font-weight: bold; transform: rotate(-4deg); }
+  .no-print { text-align: center; margin: 20px; }
+  @media print { .no-print { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>
+<div class="no-print"><button onclick="window.print()">Printen</button></div>
+<div class="top">
+  <div>
+    <h1>{{ S.company_name }}</h1>
+    <div>{{ S.company_address }}</div>
+    {% if S.company_phone %}<div>Tel: {{ S.company_phone }}</div>{% endif %}
+    {% if S.company_email %}<div>{{ S.company_email }}</div>{% endif %}
+    {% if S.company_reg %}<div>{{ S.company_reg }}</div>{% endif %}
+  </div>
+  <div style="text-align:right">
+    <h1>FACTUUR</h1>
+    <div><b>{{ inv.number }}</b></div>
+    <div>Datum: {{ inv.date|datefmt }}</div>
+    {% if inv.due_date and inv.pstatus != 'paid' %}<div>Vervaldatum: {{ inv.due_date|datefmt }}</div>{% endif %}
+    {% if inv.reference %}<div>Ref: {{ inv.reference }}</div>{% endif %}
+  </div>
+</div>
+<div style="margin-top:24px">
+  <b>Factuur aan:</b><br>
+  {{ inv.client_name }}<br>
+  {% if inv.client_address %}{{ inv.client_address }}<br>{% endif %}
+  {% if inv.client_phone %}{{ inv.client_phone }}<br>{% endif %}
+  {% if inv.client_email %}{{ inv.client_email }}<br>{% endif %}
+  {% if inv.plate %}<br><b>Voertuig:</b> {{ inv.plate }} {{ inv.make or '' }} {{ inv.model or '' }} {{ inv.vyear or '' }}{% if inv.chassis %} · Chassisnr. {{ inv.chassis }}{% endif %}{% endif %}
+</div>
+<table>
+  <tr><th>Omschrijving</th><th class="num">Aantal</th><th class="num">Prijs</th><th class="num">Bedrag ({{ inv.currency }})</th></tr>
+  {% for it in items %}
+  <tr><td>{{ it.description }}</td><td class="num">{{ '%g'|format(it.qty) }}</td><td class="num">{{ money(it.unit_cents) }}</td><td class="num">{{ money(it.line_cents) }}</td></tr>
+  {% endfor %}
+  <tr class="tot"><td colspan="3">Totaal</td><td class="num">{{ money(inv.total_cents, inv.currency) }}</td></tr>
+  {% for p in payments %}<tr><td colspan="3">Betaald {{ p.date|datefmt }} ({{ p.method }})</td><td class="num">- {{ money(p.amount_cents) }}</td></tr>{% endfor %}
+  <tr class="tot"><td colspan="3">Openstaand bedrag</td><td class="num">{{ money(inv.balance_cents, inv.currency) }}</td></tr>
+</table>
+<div style="margin-top:20px">
+  {% if inv.status == 'void' %}<span class="stamp" style="color:#888">GEANNULEERD</span>
+  {% elif inv.pstatus == 'paid' %}<span class="stamp" style="color:#1a7f37">BETAALD</span>{% endif %}
+</div>
+{% if inv.balance_cents > 0 and inv.status != 'void' and S.bank_details %}<div class="box"><b>Betaalgegevens</b>
+{{ S.bank_details }}
+Vermeld bij betaling factuurnummer {{ inv.number }}.</div>{% endif %}
+{% if inv.notes %}<div class="box">{{ inv.notes }}</div>{% endif %}
+</body>
+</html>

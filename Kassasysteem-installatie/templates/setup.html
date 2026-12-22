@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Eerste installatie{% endblock %}
+{% block content %}
+<div class="card login-box">
+  <h1>Eerste installatie</h1>
+  <p class="muted">Maak het beheerdersaccount aan. Kassiers kunt u later toevoegen.</p>
+  <form method="post">{{ csrf() }}
+    <div class="field"><label>Bedrijfsnaam</label><input name="company_name" placeholder="Naam van uw bedrijf"></div>
+    <div class="field"><label>Uw naam</label><input name="full_name"></div>
+    <div class="field"><label>Gebruikersnaam</label><input name="username" required autofocus></div>
+    <div class="field"><label>Wachtwoord (minimaal 6 tekens)</label><input type="password" name="password" required></div>
+    <div class="field"><label>Herhaal wachtwoord</label><input type="password" name="password2" required></div>
+    <button class="big" style="width:100%">Beheerder aanmaken</button>
+  </form>
+</div>
+{% endblock %}

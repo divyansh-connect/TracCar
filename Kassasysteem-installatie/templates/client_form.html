@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ 'Klant wijzigen' if edit else 'Nieuwe klant' }}</h1>
+<form method="post" class="card">{{ csrf() }}
+  <div class="fields">
+    <div><label>Naam *</label><input name="name" value="{{ c.name or '' }}" required autofocus></div>
+    <div><label>Telefoon</label><input name="phone" value="{{ c.phone or '' }}"></div>
+    <div><label>E-mail</label><input type="email" name="email" value="{{ c.email or '' }}"></div>
+  </div>
+  <div class="fields">
+    <div><label>Adres</label><input name="address" value="{{ c.address or '' }}"></div>
+    <div><label>ID-nummer</label><input name="id_number" value="{{ c.id_number or '' }}"></div>
+  </div>
+  <div class="field"><label>Opmerkingen</label><textarea name="notes">{{ c.notes or '' }}</textarea></div>
+  <button>Opslaan</button>
+  <a class="btn secondary" href="{{ url_for('client_view', cid=c.id) if edit else url_for('clients') }}">Annuleren</a>
+</form>
+{% endblock %}

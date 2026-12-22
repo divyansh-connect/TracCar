@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+{% set ROLE = {'admin': 'beheerder', 'cashier': 'kassier'} %}
+<h1>Gebruikers</h1>
+<div class="card">
+  <table>
+    <thead><tr><th>Gebruikersnaam</th><th>Naam</th><th>Rol</th><th>Status</th><th>Wachtwoord resetten</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td>{{ u.username }}</td><td>{{ u.full_name or '' }}</td><td>{{ ROLE.get(u.role, u.role) }}</td>
+      <td>{{ 'Actief' if u.active else 'Geblokkeerd' }}</td>
+      <td>
+        <form method="post" class="inline">{{ csrf() }}<input type="hidden" name="action" value="reset"><input type="hidden" name="uid" value="{{ u.id }}">
+          <input type="password" name="password" placeholder="nieuw wachtwoord" style="width:150px"><button class="small secondary">Resetten</button>
+        </form>
+      </td>
+      <td class="actions">
+        {% if u.id != current_user.id %}
+        <form method="post">{{ csrf() }}<input type="hidden" name="action" value="role"><input type="hidden" name="uid" value="{{ u.id }}"><button class="small secondary">Maak {{ 'kassier' if u.role == 'admin' else 'beheerder' }}</button></form>
+        <form method="post">{{ csrf() }}<input type="hidden" name="action" value="toggle"><input type="hidden" name="uid" value="{{ u.id }}"><button class="small {{ 'danger' if u.active else 'secondary' }}">{{ 'Blokkeren' if u.active else 'Activeren' }}</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>Gebruiker toevoegen</h2>
+  <form method="post" class="inline">{{ csrf() }}<input type="hidden" name="action" value="add">
+    <div><label>Gebruikersnaam</label><input name="username" required></div>
+    <div><label>Volledige naam</label><input name="full_name"></div>
+    <div><label>Wachtwoord</label><input type="password" name="password" required></div>
+    <div><label>Rol</label><select name="role"><option value="cashier">Kassier</option><option value="admin">Beheerder</option></select></div>
+    <button>Toevoegen</button>
+  </form>
+  <p class="muted small-text">Kassiers kunnen facturen maken, betalingen ontvangen, printen en mailen. Beheerders kunnen ook prijzen en instellingen wijzigen, betalingen verwijderen, facturen annuleren en gebruikers beheren.</p>
+</div>
+<div class="card">
+  <h2>Activiteitenlog (laatste 100)</h2>
+  <table class="small-text">
+    {% for l in log %}<tr><td class="nowrap">{{ l.ts }}</td><td>{{ l.user or '' }}</td><td>{{ l.action }}</td><td>{{ l.details or '' }}</td></tr>{% else %}<tr><td class="muted">Nog niets.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

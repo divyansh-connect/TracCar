@@ -1,0 +1,21 @@
+<table>
+  <thead><tr>
+    <th>Factuur</th><th>Datum</th><th>Klant</th><th>Voertuig</th>
+    <th class="num">Totaal</th><th class="num">Open</th><th>Status</th>
+  </tr></thead>
+  <tbody>
+  {% for i in rows %}
+    <tr>
+      <td class="nowrap"><a href="{{ url_for('invoice_view', inv_id=i.id) }}">{{ i.number }}</a></td>
+      <td class="nowrap">{{ i.date|datefmt }}</td>
+      <td><a href="{{ url_for('client_view', cid=i.client_id) }}">{{ i.client_name }}</a>{% if i.client_phone %}<div class="muted small-text">{{ i.client_phone }}</div>{% endif %}</td>
+      <td>{{ i.plate or '' }}{% if i.make %}<div class="muted small-text">{{ i.make }} {{ i.model or '' }}</div>{% endif %}</td>
+      <td class="num">{{ money(i.total_cents, i.currency) }}</td>
+      <td class="num">{% if i.pstatus not in ('paid','void') %}{{ money(i.balance_cents, i.currency) }}{% endif %}</td>
+      <td>{{ i.pstatus|badge }}{% if i.due_date and i.pstatus in ('open','partial','overdue') %}<div class="muted small-text">vóór {{ i.due_date|datefmt }}</div>{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="7" class="muted">Geen facturen gevonden.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Kasafsluiting {{ date|datefmt }} · {{ S.company_name }}{% endblock %}
+{% block content %}
+<div class="head-row">
+  <h1>Kasafsluiting {{ date|datefmt }}
+    {% if existing %}<span class="badge b-paid">Opgeslagen</span>{% else %}<span class="badge b-open">Nog niet afgesloten</span>{% endif %}</h1>
+  <div class="actions">
+    {% if existing %}<a class="btn secondary" target="_blank" href="{{ url_for('closing_print', cid=existing.id) }}">🖨 Printen (80 mm)</a>{% endif %}
+    <a class="btn secondary" href="{{ url_for('closings') }}">Alle kasafsluitingen</a>
+  </div>
+</div>
+
+<form class="card inline" method="get">
+  <div><label>Datum</label><input type="date" name="date" value="{{ date }}"></div>
+  <div><label>Valuta</label><select name="currency">{% for c in currencies %}<option {{ 'selected' if c == currency }}>{{ c }}</option>{% endfor %}</select></div>
+  <div><label>Kassier</label><select name="user">
+    <option value="0">Alle kassiers samen</option>
+    {% for u in cashiers %}<option value="{{ u.id }}" {{ 'selected' if u.id == uid }}>{{ u.full_name or u.username }}</option>{% endfor %}
+  </select></div>
+  <button>Laden</button>
+</form>
+
+{% if changed %}
+<div class="flash error">Let op: na het opslaan van deze kasafsluiting zijn er betalingen of facturen gewijzigd. De cijfers "volgens systeem" hieronder zijn de nieuwe cijfers. Controleer en sla opnieuw op.</div>
+{% endif %}
+
+<form method="post" id="closeform">{{ csrf() }}
+<input type="hidden" name="date" value="{{ date }}"><input type="hidden" name="currency" value="{{ currency }}"><input type="hidden" name="user" value="{{ uid }}">
+
+<div class="card">
+  <h2>1. Geld tellen – klopt de kas?</h2>
+  <p class="muted small-text">Vul in wat er echt is: het getelde geld in de kassalade, het totaal van de PIN-terminal (dagafsluiting), de bankoverschrijvingen op het bankafschrift, enz. Het systeem rekent uit of er een tekort of overschot is.</p>
+  <div class="fields" style="max-width:420px">
+    <div><label>Beginsaldo kas / wisselgeld ({{ currency }})</label><input name="opening_float" id="opening_float" value="{{ money_input(existing.opening_float_cents) if existing else '' }}" placeholder="0,00"></div>
+  </div>
+  <table id="mtable">
+    <thead><tr><th>Betaalwijze</th><th class="num">Aantal</th><th class="num">Volgens systeem</th><th style="width:220px">Werkelijk (geteld / terminal / bank)</th><th>Verschil</th></tr></thead>
+    <tbody>
+    {% for r in method_rows %}
+      <tr data-exp="{{ r.expected }}" data-cash="{{ 1 if r.cash else 0 }}">
+        <td><b>{{ r.name }}</b>{% if r.cash %}<div class="muted small-text">geteld in kassalade, inclusief beginsaldo</div>{% endif %}</td>
+        <td class="num">{{ r.n }}</td>
+        <td class="num">{{ money(r.expected) }}</td>
+        <td><input name="m_{{ r.idx }}" class="act" value="{{ money_input(r.actual) if r.actual is not none else '' }}" placeholder="{{ 'getelde kas' if r.cash else 'bedrag' }}"></td>
+        <td class="d"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td>Totaal</td><td></td><td class="num" id="tot_exp"></td><td class="num" id="tot_act"></td><td id="tot_diff"></td></tr></tfoot>
+  </table>
+</div>
+
+<div class="card">
+  <h2>2. Controle met keuring en verzekeraar</h2>
+  <p class="muted small-text">Vul in wat het keuringssysteem en de verzekeringsmaatschappij voor deze dag melden (aantal en bedrag). Het systeem vergelijkt dat met wat de kassa(s) hier hebben gefactureerd.</p>
+  <table id="ctable">
+    <thead><tr><th>Soort</th><th class="num">Aantal systeem</th><th style="width:110px">Aantal gemeld</th><th class="num">Bedrag systeem</th><th style="width:180px">Bedrag gemeld</th><th>Verschil</th></tr></thead>
+    <tbody>
+    {% for r in cat_rows %}
+      <tr data-exp="{{ r.expected }}" data-n="{{ r.n }}">
+        <td><b>{{ r.name }}</b></td>
+        <td class="num">{{ r.n }}</td>
+        <td><input name="c_{{ r.idx }}_n" class="actn" value="{{ r.actual_n if r.actual_n is not none else '' }}" inputmode="numeric"></td>
+        <td class="num">{{ money(r.expected) }}</td>
+        <td><input name="c_{{ r.idx }}_amt" class="act" value="{{ money_input(r.actual) if r.actual is not none else '' }}" placeholder="bedrag"></td>
+        <td class="d"></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <div class="field"><label>Opmerkingen (bijv. reden van tekort, wie heeft geteld)</label><textarea name="notes">{{ existing.notes if existing else '' }}</textarea></div>
+  <button class="big">Kasafsluiting opslaan</button>
+  {% if existing %}<span class="muted small-text">Laatst opgeslagen: {{ existing.updated_at }}</span>{% endif %}
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const CUR = {{ currency|tojson }};
+function parseNum(s) {
+  s = String(s || '').replace(/\s/g, '');
+  if (!s) return null;
+  if (s.includes(',') && s.includes('.')) {
+    s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+  } else if (s.includes(',')) {
+    s = /^-?\d+,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+    s = s.replace(/\./g, '');  // 3.250 = 3250
+  }
+  const n = parseFloat(s); return isNaN(n) ? null : Math.round(n * 100);
+}
+const fmt = c => (c / 100).toLocaleString('nl-NL', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+function moneyBadge(c) {
+  if (c === null) return '<span class="muted">–</span>';
+  if (c === 0) return '<span class="badge b-paid">Klopt</span>';
+  return c < 0 ? `<span class="badge b-overdue">Tekort ${CUR} ${fmt(-c)}</span>` : `<span class="badge b-partial">Over ${CUR} ${fmt(c)}</span>`;
+}
+function catBadge(c, n) {
+  if (c === null && n === null) return '<span class="muted">–</span>';
+  const parts = [];
+  if (n !== null && n !== 0) parts.push(`aantal ${n > 0 ? '+' : ''}${n}`);
+  if (c !== null && c !== 0) parts.push(`bedrag ${c > 0 ? '+' : '-'}${CUR} ${fmt(Math.abs(c))}`);
+  return parts.length ? `<span class="badge b-overdue">Verschil: ${parts.join(', ')}</span>` : '<span class="badge b-paid">Klopt</span>';
+}
+function calc() {
+  const float = parseNum(document.getElementById('opening_float').value) || 0;
+  let te = 0, ta = 0, td = 0, any = false;
+  document.querySelectorAll('#mtable tbody tr').forEach(tr => {
+    const exp = +tr.dataset.exp, act = parseNum(tr.querySelector('.act').value);
+    te += exp;
+    let d = null;
+    if (act !== null) { d = act - (tr.dataset.cash === '1' ? float : 0) - exp; ta += act - (tr.dataset.cash === '1' ? float : 0); td += d; any = true; }
+    tr.querySelector('.d').innerHTML = moneyBadge(d);
+  });
+  document.getElementById('tot_exp').textContent = fmt(te);
+  document.getElementById('tot_act').textContent = any ? fmt(ta) : '';
+  document.getElementById('tot_diff').innerHTML = any ? moneyBadge(td) : '';
+  document.querySelectorAll('#ctable tbody tr').forEach(tr => {
+    const act = parseNum(tr.querySelector('.act').value);
+    const nraw = tr.querySelector('.actn').value.trim();
+    const c = act === null ? null : act - (+tr.dataset.exp);
+    const n = nraw === '' ? null : parseInt(nraw, 10) - (+tr.dataset.n);
+    tr.querySelector('.d').innerHTML = catBadge(c, isNaN(n) ? null : n);
+  });
+}
+document.querySelectorAll('#closeform input').forEach(i => i.addEventListener('input', calc));
+calc();
+</script>
+{% endblock %}

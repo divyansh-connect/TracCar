@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card login-box">
+  <h1>Wachtwoord wijzigen</h1>
+  <form method="post">{{ csrf() }}
+    <div class="field"><label>Huidig wachtwoord</label><input type="password" name="current" required></div>
+    <div class="field"><label>Nieuw wachtwoord (minimaal 6 tekens)</label><input type="password" name="new" required></div>
+    <div class="field"><label>Herhaal nieuw wachtwoord</label><input type="password" name="new2" required></div>
+    <button>Opslaan</button>
+  </form>
+</div>
+{% endblock %}

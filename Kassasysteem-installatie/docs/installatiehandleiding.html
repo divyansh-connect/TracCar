@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Installatiehandleiding – Kassa- en factuursysteem</title>
+<link rel="stylesheet" href="handleiding.css">
+</head>
+<body>
+<div class="cover">
+  <h1>Installatiehandleiding</h1>
+  <div class="sub">Kassa- en factuursysteem voor keuringen en verzekeringen · versie 1.0</div>
+</div>
+
+<div class="toc"><b>Inhoud</b>
+<ol>
+  <li><a href="#nodig">Wat heeft u nodig</a></li>
+  <li><a href="#hoe">Hoe werkt het systeem</a></li>
+  <li><a href="#install">Installeren op de server-computer</a></li>
+  <li><a href="#eerste">Eerste keer instellen</a></li>
+  <li><a href="#werkplek">Werkplekken (andere computers)</a></li>
+  <li><a href="#printer">80 mm bonprinter instellen</a></li>
+  <li><a href="#email">E-mail instellen</a></li>
+  <li><a href="#backup">Back-ups en terugzetten</a></li>
+  <li><a href="#update">Bijwerken naar een nieuwe versie</a></li>
+  <li><a href="#problemen">Problemen oplossen</a></li>
+  <li><a href="#verwijderen">Verwijderen</a></li>
+</ol></div>
+
+<h2 id="nodig">1. Wat heeft u nodig</h2>
+<ul>
+  <li><b>Eén server-computer</b> met Windows 10 of 11. Op deze computer staan het programma en de database. Hij moet aan staan zolang er gewerkt wordt. Een gewone kantoor-pc is genoeg.</li>
+  <li><b>Internet tijdens de installatie</b> (om Python en twee onderdelen te downloaden). Daarna werkt het systeem zonder internet; alleen e-mail versturen heeft internet nodig.</li>
+  <li><b>Een lokaal netwerk</b> (router/switch of wifi) als u vanaf meer computers wilt werken.</li>
+  <li><b>Een 80 mm bonprinter</b> met Windows-driver (bijv. Epson TM-T20, Xprinter XP-80) op elke kassa die bonnen print.</li>
+  <li>Chrome of Microsoft Edge op elke computer.</li>
+</ul>
+
+<h2 id="hoe">2. Hoe werkt het systeem</h2>
+<p>Het systeem is een kleine website die op de <b>server-computer</b> draait. Alle andere computers (de <b>werkplekken</b>) openen die website in hun browser. Er wordt dus niets geïnstalleerd op de werkplekken. Alle gegevens staan in één bestand op de server: <code>C:\Kassasysteem\data\kassa.db</code>.</p>
+<table>
+  <tr><th>Computer</th><th>Wat gebeurt daar</th><th>Adres</th></tr>
+  <tr><td>Server</td><td>Programma + database draaien hier</td><td><code>http://localhost:8765</code></td></tr>
+  <tr><td>Werkplek / kassa</td><td>Alleen browser + bonprinter</td><td><code>http://&lt;IP-van-server&gt;:8765</code>, bijv. <code>http://192.168.1.20:8765</code></td></tr>
+</table>
+
+<h2 id="install">3. Installeren op de server-computer</h2>
+<ol>
+  <li>Kopieer de map <b>Kassasysteem-installatie</b> (uit het zip-bestand) naar de server-computer, bijvoorbeeld naar het bureaublad. Pak het zip-bestand eerst uit (rechtermuisknop → <i>Alles uitpakken</i>).</li>
+  <li>Dubbelklik op <b><code>INSTALLEREN.bat</code></b>.</li>
+  <li>Windows vraagt <i>"Wilt u toestaan dat deze app wijzigingen aanbrengt?"</i> → klik <b>Ja</b>. (Beheerdersrechten zijn nodig voor de firewall en de snelkoppelingen.)<br>
+      Verschijnt er een blauw venster <i>"Windows heeft uw pc beschermd"</i>? Klik op <b>Meer informatie</b> → <b>Toch uitvoeren</b>.</li>
+  <li>Het installatieprogramma doet nu automatisch:
+    <ul>
+      <li>Python controleren, en zo nodig Python 3.12 installeren;</li>
+      <li>het systeem kopiëren naar <code>C:\Kassasysteem</code>;</li>
+      <li>de onderdelen Flask en Waitress installeren;</li>
+      <li>poort 8765 openzetten in de Windows-firewall;</li>
+      <li>op het bureaublad <b>Kassasysteem starten</b> en <b>Kassasysteem openen</b> maken.</li>
+    </ul></li>
+  <li>Het programma stelt drie vragen. Druk telkens op <kbd>Enter</kbd> voor <b>Ja</b> (aanbevolen):
+    <ul>
+      <li><i>Automatisch starten wanneer Windows opstart?</i></li>
+      <li><i>Elke dag om 18:00 automatisch een back-up maken?</i></li>
+      <li><i>Systeem nu starten en openen?</i></li>
+    </ul></li>
+  <li>Aan het eind staat <b>INSTALLATIE GELUKT</b> met de adressen. <b>Schrijf het adres bij "Andere computers" op</b>, bijvoorbeeld <code>http://192.168.1.20:8765</code>. Dat heeft u nodig voor de werkplekken.</li>
+</ol>
+<pre>=============================================================
+   INSTALLATIE GELUKT
+=============================================================
+   Map:              C:\Kassasysteem
+   Op deze computer: http://localhost:8765
+   Andere computers: http://192.168.1.20:8765</pre>
+<div class="tip"><b>Tip:</b> geef de server-computer in uw router een <b>vast IP-adres</b> (DHCP-reservering). Dan verandert het adres van het systeem nooit.</div>
+<div class="warn"><b>Het zwarte venster</b> "Kassa- en factuursysteem" is de server. Laat het open (u mag het minimaliseren). Sluit u het, dan kan niemand meer werken. Opnieuw starten: dubbelklik <b>Kassasysteem starten</b> op het bureaublad.</div>
+
+<h2 id="eerste">4. Eerste keer instellen</h2>
+<ol>
+  <li>Dubbelklik <b>Kassasysteem openen</b> op het bureaublad (of ga naar <code>http://localhost:8765</code>).</li>
+  <li>U ziet <b>Eerste installatie</b>. Vul de bedrijfsnaam, uw naam, een gebruikersnaam en een wachtwoord (minimaal 6 tekens) in en klik <span class="btn">Beheerder aanmaken</span>. Dit wordt het <b>beheerdersaccount</b>. Bewaar het wachtwoord goed.</li>
+  <li>U komt in <b>Instellingen</b>. Vul in:
+    <ul>
+      <li>bedrijfsnaam, adres, telefoon, e-mail, KKF-nummer (komen op bonnen en facturen);</li>
+      <li><b>bank-/betaalgegevens</b> (komen op openstaande facturen);</li>
+      <li>valuta's (standaard SRD, USD, EUR) en betaalwijzen (standaard Contant, PIN, Bankoverschrijving, Mobiel betalen);</li>
+      <li>de betaaltermijn voor "later betalen" (standaard 14 dagen).</li>
+    </ul>
+    Klik <span class="btn">Instellingen opslaan</span>.</li>
+  <li>Ga naar <b>Diensten &amp; prijzen</b> en zet de juiste prijzen bij de keuringen. Laat verzekeringspremies op 0 staan als die per klant verschillen.</li>
+  <li>Ga naar <b>Gebruikers</b> en maak voor elke kassier een eigen account (rol <i>Kassier</i>).</li>
+</ol>
+
+<h2 id="werkplek">5. Werkplekken (andere computers)</h2>
+<ol>
+  <li>Zorg dat de werkplek in <b>hetzelfde netwerk</b> zit als de server.</li>
+  <li>Kopieer het bestand <b><code>WERKPLEK-SNELKOPPELING.bat</code></b> naar de werkplek en dubbelklik erop.</li>
+  <li>Typ het IP-adres van de server (alleen de cijfers, bijv. <code>192.168.1.20</code>) en druk op <kbd>Enter</kbd>.</li>
+  <li>Op het bureaublad staat nu <b>Kassasysteem</b>. Daarmee opent de kassier het systeem en logt in met een eigen account.</li>
+</ol>
+<p>Zonder het bestand kan het ook: open Chrome/Edge en typ <code>http://192.168.1.20:8765</code> (met het adres van uw server). Maak er een bladwijzer van.</p>
+
+<h2 id="printer">6. 80 mm bonprinter instellen (op elke kassa)</h2>
+<ol>
+  <li>Installeer de Windows-driver van de bonprinter (van de cd of de website van de fabrikant).</li>
+  <li>Windows <b>Instellingen → Bluetooth en apparaten → Printers</b> → kies de bonprinter → <b>Voorkeursinstellingen voor afdrukken</b>: papierformaat <b>80 mm rol</b> (vaak "80 x 297 mm" of "Roll Paper 80 x 3276 mm").</li>
+  <li>Print in het kassasysteem één bon (knop <span class="btn">Bon printen (80 mm)</span>). In het printvenster van Chrome/Edge:
+    <ul>
+      <li>Bestemming: <b>uw bonprinter</b></li>
+      <li><b>Meer instellingen → Marges: Geen</b></li>
+      <li><b>Kop- en voetteksten: uit</b></li>
+    </ul>
+    De browser onthoudt dit voor de volgende keer.</li>
+  <li>Sta <b>pop-ups</b> toe voor het kassasysteem: na het opslaan van een betaling verschijnt rechts in de adresbalk een icoon "pop-up geblokkeerd" → kies <i>Altijd toestaan</i>. Dan opent en print de bon voortaan automatisch.</li>
+</ol>
+<div class="tip"><b>Printen zonder printvenster (optioneel, sneller):</b> maak de bonprinter de <b>standaardprinter</b> en maak een snelkoppeling met als doel:<br>
+<code>"C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk-printing http://192.168.1.20:8765</code><br>
+Bonnen gaan dan direct naar de printer. (Let op: dan gaat álles wat u in dat venster print naar de bonprinter, ook de A4-factuur.)</div>
+
+<h2 id="email">7. E-mail instellen</h2>
+<p>Openstaande facturen kunnen naar de klant gemaild worden. Stel dit in bij <b>Instellingen → E-mail (SMTP)</b>:</p>
+<table>
+  <tr><th>Aanbieder</th><th>SMTP-server</th><th>Poort</th><th>Beveiliging</th><th>Wachtwoord</th></tr>
+  <tr><td>Gmail</td><td>smtp.gmail.com</td><td>587</td><td>starttls</td><td>een <b>App-wachtwoord</b>: Google-account → Beveiliging → Verificatie in 2 stappen aanzetten → App-wachtwoorden</td></tr>
+  <tr><td>Outlook / Microsoft 365</td><td>smtp.office365.com</td><td>587</td><td>starttls</td><td>uw wachtwoord (SMTP AUTH moet aan staan in Microsoft 365)</td></tr>
+  <tr><td>Eigen domein / hosting</td><td>mail.uwdomein.sr</td><td>465 of 587</td><td>ssl of starttls</td><td>wachtwoord van de mailbox</td></tr>
+</table>
+<p>Vul bij <i>Gebruikersnaam</i> het volledige e-mailadres in, en bij <i>Afzender</i> bijvoorbeeld <code>Uw Bedrijf &lt;facturen@uwbedrijf.sr&gt;</code>. Klik <span class="btn">Instellingen opslaan</span> en daarna onderaan <b>Test versturen</b> naar uw eigen adres.</p>
+
+<h2 id="backup">8. Back-ups en terugzetten</h2>
+<p>Alle gegevens staan in <code>C:\Kassasysteem\data\kassa.db</code>. Maak hier regelmatig een kopie van.</p>
+<ul>
+  <li><b>Automatisch:</b> als u bij de installatie "ja" koos, wordt elke dag om 18:00 een back-up gemaakt in <code>C:\Kassasysteem\backups</code>.</li>
+  <li><b>Met de hand:</b> dubbelklik <code>C:\Kassasysteem\backup.bat</code>, of in het systeem: <b>Instellingen → Back-up van database downloaden</b>.</li>
+  <li><b>Belangrijk:</b> kopieer de map <code>backups</code> minstens één keer per week naar een <b>USB-stick of clouddrive</b>. Een back-up op dezelfde computer helpt niet als die computer stuk gaat.</li>
+</ul>
+<h3>Terugzetten</h3>
+<ol>
+  <li>Sluit het zwarte servervenster.</li>
+  <li>Hernoem <code>C:\Kassasysteem\data\kassa.db</code> naar <code>kassa-oud.db</code>. Verwijder ook <code>kassa.db-wal</code> en <code>kassa.db-shm</code> als die bestaan.</li>
+  <li>Kopieer het back-upbestand naar <code>C:\Kassasysteem\data\</code> en hernoem het naar <code>kassa.db</code>.</li>
+  <li>Start het systeem opnieuw (<b>Kassasysteem starten</b>).</li>
+</ol>
+
+<h2 id="update">9. Bijwerken naar een nieuwe versie</h2>
+<ol>
+  <li>Maak eerst een back-up (zie hierboven).</li>
+  <li>Sluit het zwarte servervenster.</li>
+  <li>Pak de nieuwe versie uit en dubbelklik <b>INSTALLEREN.bat</b>. De database blijft bewaard: u ziet <i>"Bestaande database gevonden – die blijft bewaard"</i>.</li>
+</ol>
+
+<h2 id="problemen">10. Problemen oplossen</h2>
+<table>
+  <tr><th>Probleem</th><th>Oplossing</th></tr>
+  <tr><td>Werkplek kan het systeem niet openen ("Kan deze site niet bereiken")</td><td>
+    1. Draait het zwarte venster op de server? 2. Klopt het IP-adres (kijk in het zwarte venster bij "Andere computers")? 3. Staat het netwerk van de server op <b>Privé</b>? (Windows Instellingen → Netwerk en internet → uw netwerk → Netwerkprofiel: Privé.) 4. Open op de server <code>http://localhost:8765</code>: werkt dat wel, dan blokkeert de firewall; voer INSTALLEREN.bat opnieuw uit.</td></tr>
+  <tr><td>Zwart venster toont <i>"FOUT: poort 8765 wordt al gebruikt"</i></td><td>Het systeem draait al (kijk op de taakbalk), of een ander programma gebruikt de poort. Herstart de computer.</td></tr>
+  <tr><td>Bon is te klein, te breed of heeft een kop-/voettekst</td><td>Zet in het printvenster <b>Marges: Geen</b> en <b>Kop- en voetteksten uit</b>; papier op 80 mm rol in de printerdriver.</td></tr>
+  <tr><td>Bon opent niet automatisch na opslaan</td><td>Pop-ups toestaan voor het adres van het systeem (icoon rechts in de adresbalk).</td></tr>
+  <tr><td>E-mail: "Authentication failed" / "Username and Password not accepted"</td><td>Bij Gmail een <b>App-wachtwoord</b> gebruiken, niet uw gewone wachtwoord. Controleer server, poort en beveiliging.</td></tr>
+  <tr><td>"Het formulier is verlopen"</td><td>Pagina vernieuwen (<kbd>F5</kbd>) en opnieuw invullen. Gebeurt na lang niet gebruiken of na opnieuw inloggen.</td></tr>
+  <tr><td>Wachtwoord van de beheerder vergeten</td><td>Een andere beheerder kan het resetten bij <b>Gebruikers</b>. Is er geen andere beheerder, neem contact op met uw ICT-ondersteuning.</td></tr>
+  <tr><td>Installatie: "Python kon niet automatisch worden geïnstalleerd"</td><td>Installeer Python 3.12 van python.org, vink <b>Add python.exe to PATH</b> aan, en start INSTALLEREN.bat opnieuw.</td></tr>
+</table>
+
+<h2 id="verwijderen">11. Verwijderen</h2>
+<ol>
+  <li>Maak eerst een back-up van <code>C:\Kassasysteem\data</code> als u de gegevens wilt bewaren.</li>
+  <li>Sluit het zwarte servervenster.</li>
+  <li>Verwijder de map <code>C:\Kassasysteem</code>, de snelkoppelingen op het bureaublad en in de map Opstarten (<kbd>Win</kbd>+<kbd>R</kbd> → <code>shell:common startup</code>).</li>
+  <li>Taakplanner → verwijder de taak <i>Kassasysteem back-up</i>. Windows Defender Firewall → Geavanceerde instellingen → Binnenkomende regels → verwijder <i>Kassasysteem 8765</i>.</li>
+</ol>
+
+<div class="foot">Kassa- en factuursysteem · Installatiehandleiding · Zie ook de Gebruikershandleiding.</div>
+</body>
+</html>
